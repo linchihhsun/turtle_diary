@@ -802,6 +802,25 @@ button.cur.stp:active{transform:scale(.95)}
   .setv .split>div>h4{font-size:18px}
   .setv .rowset .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 }
+/* ===== graduation 2026-12 ===== */
+.gxbig{display:block;width:118px;height:118px;margin:0 auto 4px}.gxbig svg{width:100%;height:100%;display:block}.gxbig.medal{width:96px;height:108px}
+.qend .gxbig{font-size:64px;line-height:118px;text-align:center}
+.gxrow{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;min-height:48px;padding:0 18px;font-size:17px}
+.gxrow svg{width:30px;height:30px;flex:none}.gxrow[disabled]{opacity:.6}
+.dialog.certd{max-width:min(500px,calc(100vw - 32px));padding:14px}
+.certp{background:#fffaf0;border:6px solid #d9a93a;border-radius:14px;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 6px #e8c877;padding:22px 20px 18px;text-align:center}
+.cert-t{font-size:34px;font-weight:900;color:#2f6d2b;letter-spacing:.1em;line-height:1.2}
+.cert-img{width:112px;height:112px;object-fit:contain;display:block;margin:4px auto 0}
+.cert-n{font-size:28px;font-weight:800;color:#1f3519;margin:2px 0 0;line-height:1.3}
+.cert-s{font-size:15px;font-weight:500;color:#5b6e53;margin:2px 0 8px}
+.cert-b{font-size:16px;font-weight:500;line-height:1.6;color:#2b3a24;margin:0 0 10px}
+.cert-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:500;color:#5b6e53;margin-bottom:12px}
+.cert-meta b{font-weight:800;color:#1f3519}
+.cert-m{display:flex;justify-content:center;gap:20px}
+.cm{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.32;filter:grayscale(1)}.cm.on{opacity:1;filter:none}
+.cm svg{width:54px;height:61px}.cm span{font-size:14px;font-weight:700;color:#5b6e53}
+.dialog.cert img.big{max-height:170px;width:auto}
+@media (max-width:520px){.cert-t{font-size:27px;letter-spacing:.02em}.cert-n{font-size:24px}.cert-img{width:92px;height:92px}.dialog.cert img.big{max-height:110px}.gxbig{width:92px;height:92px}.gxbig.medal{width:78px;height:88px}.certp{padding:18px 12px 14px}.cert-m{gap:12px}}
 </style>
 
 <div id="app">
@@ -1241,7 +1260,7 @@ function endDay(s,ms){
   if(s.history.length>60)s.history.shift();
   if(good){s.goodDays++;s.streak++;s.stars+=5;if(s.streak%3===0)s.stars+=3;if(s.goodDays===10||s.goodDays===20)s.events.push({k:"grow",at:ms,tier:s.goodDays/10})}else s.streak=0;
   s.events.push({k:"day",at:ms,date:d.date,good,reasons});
-  if(s.goodDays>=30&&!s.graduated){s.graduated=true;s.events.push({k:"grad",at:ms})}
+  gradCheck(s,ms)
 }
 function advance(s,to){
   let from=s.lastTick;
@@ -1594,7 +1613,7 @@ function lineList(){
   const T=S.t,temp=waterTemp(S,nowMs()),n=S.name,g=S.goodDays||0,tier=g>=20?2:g>=10?1:0;
   const L=[m,statusLine().replace(/^牠正[^，]*，/,"牠")];
   L.push("水溫 "+temp.toFixed(0)+" 度，"+(T.water>=60?"水很乾淨。":"水有一點髒了。"));
-  L.push(tier<2?n+"現在是"+["小龜寶","中龜寶"][tier]+"，再 "+((tier+1)*10-g)+" 個好日子就會長大。":n+"已經是大龜寶了，再 "+Math.max(0,30-g)+" 個好日子就能畢業！");
+  L.push(tier<2?n+"現在是"+["小龜寶","中龜寶"][tier]+"，再 "+((tier+1)*10-g)+" 個好日子就會長大。":(g<30?n+"已經是大龜寶了，再 "+(30-g)+" 個好日子就能畢業！":!S.graduated?"畢業考試在「任務」裡等你，答對 7 題就能畢業！":g<60?n+"畢業了！再 "+(60-g)+" 個好日子，就能拿到銀色獎章。":g<100?"再 "+(100-g)+" 個好日子，就能拿到金色獎章！":n+"已經陪你度過 "+g+" 個好日子了，謝謝你！"));
   return L.filter(Boolean);
 }
 function curLine(){if(bubbleText)return bubbleText;const L=lineList();return L[Math.floor(Date.now()/20000)%L.length]}
@@ -1667,6 +1686,7 @@ function showPop(k){
 function hidePop(){popKey=null;$("pop").hidden=true;document.querySelectorAll(".ring.sel").forEach(b=>b.classList.remove("sel"))}
 function render(){
   if(!S)return;
+  try{certSync();capSync()}catch(e){}
   const now=nowMs(),t=tw(now),sp=SP();
   const av=S.phase==="egg"?ICON.egg:'<img src="'+thumb("sp_"+S.species,180)+'" alt="">';
   const sexI=S.sex==="女生"?'<svg class="sx" viewBox="0 0 24 24" fill="none" stroke="#ff7eb6" stroke-width="3" stroke-linecap="round"><circle cx="9.5" cy="9.5" r="6.2"/><path d="M14 14l7 7M15.6 20.6l5-5"/></svg>':'<svg class="sx" viewBox="0 0 24 24" fill="none" stroke="#4fc8f0" stroke-width="3" stroke-linejoin="miter"><circle cx="9.5" cy="14.5" r="6.2"/><path d="M14 10l6.5-6.5M14.5 3.5h6v6"/></svg>';
@@ -1915,9 +1935,9 @@ function isUsing(x){
 }
 let shopSel=null,shopCat="all";
 function xmasOn(){try{return XMAS}catch(e){return false}}
-const SHOP_CATS=[["xmas","聖誕限定"],["all","全部"],["food","食物"],["platform","曬台"],["frame","水缸"],["tool","設備"],["plant","水草"],["life","生物"],["deco","裝飾"]];
+const SHOP_CATS=[["xmas","聖誕限定"],["grad","畢業限定"],["all","全部"],["food","食物"],["platform","曬台"],["frame","水缸"],["tool","設備"],["plant","水草"],["life","生物"],["deco","裝飾"]];
 const PLANTS=new Set(["weedbush","kelp","seaharmony","pondweed","carpet","vallis","javafern","lotus","plant","lily"]),LIFE=new Set(["seadragon","anemone"]);
-function shopCatOf(x){return x.xmas?"xmas":x.kind==="frame"||x.kind==="tank"?"frame":x.kind==="food"?"food":x.kind==="platform"?"platform":x.kind==="tool"?"tool":x.kind==="buddy"||LIFE.has(x.id)?"life":PLANTS.has(x.id)?"plant":"deco"}
+function shopCatOf(x){return x.xmas?"xmas":x.grad?"grad":x.kind==="frame"||x.kind==="tank"?"frame":x.kind==="food"?"food":x.kind==="platform"?"platform":x.kind==="tool"?"tool":x.kind==="buddy"||LIFE.has(x.id)?"life":PLANTS.has(x.id)?"plant":"deco"}
 function shopTab(c){shopCat=c;shopSel=null;try{const pr=document.querySelector("#veil .pr");if(pr)pr.scrollTop=0}catch(e){}openShop()}
 /* ---- new-items announcement: shown when the game opens, until the shop has been visited (max 3 times) ---- */
 const NEWS_ID="room-frame-2026-11-08";
@@ -1952,7 +1972,7 @@ setInterval(maybeNews,1500);
 function openShop(sel){
   if(sel)shopSel=sel;
   const g=S.goodDays;
-  const all=[{id:"basic",kind:"platform",name:"基本曬台",days:0,price:0,d:"一開始就有的曬台。"},{id:"frame_green",kind:"frame",name:"綠色水缸",days:0,price:0,d:"一開始的綠色水缸邊框。"}].concat(SHOP.filter(x=>!x.xmas||xmasOn()));
+  const all=[{id:"basic",kind:"platform",name:"基本曬台",days:0,price:0,d:"一開始就有的曬台。"},{id:"frame_green",kind:"frame",name:"綠色水缸",days:0,price:0,d:"一開始的綠色水缸邊框。"}].concat(SHOP.filter(x=>(!x.xmas||xmasOn())&&(!x.grad||S.graduated)));
   const items=all.map(x=>{
     const owned=x.id==="basic"||x.id==="frame_green"||!!S.owned[x.id],locked=!owned&&g<x.days,m=MODEL[x.id]||x.id;
     return Object.assign({},x,{owned,ownMark:owned,lock:locked,dim:locked,img:thumb(m,200),big:thumb(m,380),badge:isUsing(x)?"✓":""});
@@ -1960,10 +1980,10 @@ function openShop(sel){
   const shown=shopCat==="all"?items:items.filter(x=>shopCatOf(x)===shopCat);
   const seen=Object.assign({},S.shopSeen||{});
   S.shopSeen=S.shopSeen||{};let ch=0;shown.forEach(x=>{if(x.isNew&&!x.owned&&!x.lock&&!S.shopSeen[x.id]){S.shopSeen[x.id]=1;ch=1}});if(ch)save();
-  const tabs='<div class="shtabs">'+SHOP_CATS.filter(([k])=>k!=="xmas"||items.some(x=>x.xmas)).map(([k,n])=>{const L=k==="all"?items:items.filter(x=>shopCatOf(x)===k),nw=L.some(x=>x.isNew&&!x.owned&&!x.lock&&!seen[x.id]);return'<button class="shtab'+(k===shopCat?" on":"")+'" onclick="shopTab(\''+k+'\')">'+Z(n)+(nw?'<i class="nwdot"></i>':"")+"</button>"}).join("")+"</div>";
+  const tabs='<div class="shtabs">'+SHOP_CATS.filter(([k])=>k==="xmas"?items.some(x=>x.xmas):k==="grad"?items.some(x=>x.grad):true).map(([k,n])=>{const L=k==="all"?items:items.filter(x=>shopCatOf(x)===k),nw=L.some(x=>x.isNew&&!x.owned&&!x.lock&&!seen[x.id]);return'<button class="shtab'+(k===shopCat?" on":"")+'" onclick="shopTab(\''+k+'\')">'+Z(n)+(nw?'<i class="nwdot"></i>':"")+"</button>"}).join("")+"</div>";
   if(!shopSel||!shown.some(x=>x.id===shopSel))shopSel=(shown.find(x=>!x.owned&&!x.lock)||shown[0]).id;
   picker({title:"星星商店",items:shown,sel:shopSel,prCls:"nozy",cls:"shop",ctaLeft:1,opt:{extraL:'<span class="shtools"><span class="shcnt nozy"><span class="shl">'+Z("水缸裝飾數量：")+'</span><span class="shs">'+Z("裝飾 ")+"</span>"+Z(floorPlaced().length+" / "+DECO_MAX+" 個")+'</span><button class="arrtop" onclick="'+(floorPlaced().length?"enterArrange()":"arrNeed()")+'">'+ICON.more+"<span>"+Z("布置水缸")+"</span></button></span>"},
-    preview:it=>'<div class="meta">'+(it.xmas?'<span class="tagp price">'+Z("聖誕限定")+"</span>":it.isNew?'<span class="tagp price">'+Z("新寶物")+"</span>":"")+'<span class="tagp">'+Z(it.roomDeco?"房間裝飾":KIND_TXT[it.kind])+"</span>"+(it.owned?'<span class="tagp">'+Z("已經有了")+"</span>":'<span class="tagp price">★ '+it.price+"</span>")+"</div><p>"+Z(it.d)+"</p>"+(it.lock?'<p class="note">'+Z("再 "+(it.days-g)+" 個好日子就可以換。")+"</p>":""),
+    preview:it=>'<div class="meta">'+(it.xmas?'<span class="tagp price">'+Z("聖誕限定")+"</span>":it.grad?'<span class="tagp price">'+Z("畢業限定")+"</span>":it.isNew?'<span class="tagp price">'+Z("新寶物")+"</span>":"")+'<span class="tagp">'+Z(it.roomDeco?"房間裝飾":KIND_TXT[it.kind])+"</span>"+(it.owned?'<span class="tagp">'+Z("已經有了")+"</span>":'<span class="tagp price">★ '+it.price+"</span>")+"</div><p>"+Z(it.d)+"</p>"+(it.lock?'<p class="note">'+Z("再 "+(it.days-g)+" 個好日子就可以換。")+"</p>":""),
     head:tabs,
     action:it=>{
       shopSel=it.id;
@@ -1984,7 +2004,7 @@ function openTasks(){
   const tk=tasks();
   let h='<div class="split"><div style="display:flex;flex-direction:column;gap:12px"><h4 class="th4">'+Z("今天要做的事")+'</h4><ul class="tasks">'+
     (tk.length?tk.map(x=>'<li class="tk'+(x.done?" done":"")+(x.urgent&&!x.done?" urgent":"")+'"><span class="ck">'+(x.done?'<svg width="18" height="18" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':"")+"</span><span>"+Z(x.txt)+'</span><span class="rw en'+(x.done?" ok":"")+'">'+(x.done?"OK":"+"+x.rw+" ★")+"</span></li>").join(""):'<li class="tk">'+Z("今天沒有任務。")+"</li>")+
-    '</ul><p class="note tknote">'+Z("把該做的事都做好，今天就是一個好日子，可以得到 5 顆星星。")+'</p></div><div style="display:flex;flex-direction:column;gap:12px"><h4 class="th4">'+Z("30 天畢業挑戰")+'</h4><div class="days">'+Array.from({length:30},(_,i)=>i<S.goodDays?'<i class="en g" role="button" tabindex="0" data-gd="'+i+'">'+(i+1)+"</i>":'<i class="en">'+(i+1)+"</i>").join("")+'<span class="gdtip" hidden></span></div><p class="gdline">'+Z("好日子："+S.goodDays+" 天。連續："+S.streak+" 天。")+"</p></div></div>";
+    '</ul><p class="note tknote">'+Z("把該做的事都做好，今天就是一個好日子，可以得到 5 顆星星。")+'</p></div><div style="display:flex;flex-direction:column;gap:12px"><h4 class="th4">'+Z(gradStage().t)+'</h4>'+gradTaskRow()+'<div class="days">'+(st=>Array.from({length:st.b-st.a},(_,k)=>{const i=st.a+k;return i<S.goodDays?'<i class="en g" role="button" tabindex="0" data-gd="'+i+'">'+(i+1)+"</i>":'<i class="en">'+(i+1)+"</i>"}))(gradStage()).join("")+'<span class="gdtip" hidden></span></div><p class="gdline">'+Z("好日子："+S.goodDays+" 天。連續："+S.streak+" 天。")+"</p></div></div>";
   const v=openScreen("任務",h);
   {const box=(v||document).querySelector(".days"),tip=box&&box.querySelector(".gdtip");if(!box)return;
    const list=(S.history||[]).filter(x=>x.good&&x.date).map(x=>x.date),miss=Math.max(0,S.goodDays-list.length);
@@ -2055,6 +2075,7 @@ function openSettings(){
   let h='<div class="split"><div style="display:flex;flex-direction:column;gap:14px">';
   if(S&&(S.phase==="egg"||S.phase==="tank"))h+="<h4>"+Z("水缸設備")+"</h4>"+eqRows(S.setup);
   h+='</div><div style="display:flex;flex-direction:column;gap:14px"><h4>'+Z("注音")+'</h4><div class="zh-ok"><button class="ybtn" id="zytg" style="min-height:52px;font-size:20px">'+(zyOn?Z("注音：開"):"注音：關")+"</button></div>";
+  if(S&&S.graduated)h+="<h4>"+Z("畢業帽")+'</h4><div class="zh-ok"><button class="ybtn" id="captg" style="min-height:52px;font-size:20px">'+Z(S.capOn!==false?"畢業帽：戴著":"畢業帽：收起來")+"</button></div>";
   if(S&&(S.phase==="egg"||S.phase==="tank"))h+="<h4>"+Z("現在的設備")+'</h4><ul class="eqlist">'+eqDesc(S.setup)+"</ul>";
   h+="<h4>"+Z("聲音")+'<span class="h4note">（'+Z("右上角的喇叭可以一鍵開關聲音。")+'）</span></h4><div class="vols">'+[["music","音樂"],["amb","環境音"],["sfx","音效"]].map(([k,n])=>'<label class="vol"><span>'+Z(n)+'</span><input type="range" id="vol-'+k+'" min="0" max="100" value="'+Math.round(SND.vol[k]*100)+'"></label>').join("")+'</div>';
   h+="<h4>"+Z("念給我聽的聲音")+'</h4><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select class="voice" id="vsel" aria-label="聲音"></select><button class="ybtn" id="vtry" style="min-height:52px;font-size:20px">'+Z("試聽")+'</button></div><p class="note vnote">'+Z("聲音是平板或電腦內建的。想要更自然的女生聲音：iPad 到「設定 > 輔助使用 > 朗讀內容 > 聲音 > 中文（台灣）」下載「美佳（高品質）」；Windows 用 Edge 瀏覽器可以選「曉臻」。")+'</p>';
@@ -2066,6 +2087,7 @@ function openSettings(){
   h+='<p class="note en" id="ver" style="opacity:.6">v3.0</p><div id="dev" hidden><h4>搬家碼</h4><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="mvcode" class="voice" style="flex:1;min-width:200px" placeholder="名字-品種-女-好日子-星星-天數"><button class="gbtn" id="mvgo">搬家</button></div><p class="note" id="mvnote" style="margin-top:0">現在這隻會先備份起來。</p><h4>家長測試：快轉時間</h4><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="gbtn" data-ff="1">+1 小時</button><button class="gbtn" data-ff="6">+6 小時</button><button class="gbtn" data-ff="24">+1 天</button></div></div></div></div>';
   const v=openScreen("設定",h);
   v.classList.add("nozy");v.classList.add("setv");
+  {const c=v.querySelector("#captg");if(c)c.onclick=()=>{S.capOn=S.capOn===false;save();render();openSettings()}}
   v.querySelector("#zytg").onclick=()=>{zyOn=!zyOn;try{localStorage.setItem("turtle-zy",zyOn?"1":"0")}catch(e){}render();openSettings()};
   v.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const [g,o]=b.dataset.id.split(":");if(!eqTap(g,o))return;S.setup[g]=o;if(g==="lamp"&&o==="none")S.lampOn=false;rebuildDecor();save();render();openSettings()});
   {const sel=v.querySelector("#vsel"),fill=()=>{const L=zhVoices();sel.innerHTML=L.length?L.map(x=>'<option value="'+esc(x.voiceURI)+'"'+(VOICE&&x.voiceURI===VOICE.voiceURI?" selected":"")+">"+esc(x.name)+"</option>").join(""):"<option>沒有找到中文聲音</option>"};fill();try{speechSynthesis.addEventListener("voiceschanged",fill)}catch(e){}
@@ -2158,10 +2180,12 @@ function celebrate(v,o){
 
 /* ================= Events ================= */
 function showEvents(){
+  if(S&&!$("veil")){gradMig();if(!S.events.length)gradNag()}
   if(!S||!S.events.length||$("veil"))return;
   const ev=S.events.shift();save();
   const then=v=>v.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>setTimeout(showEvents,50)));
   gc(ev.k==="day"?(ev.good?"good-day":"bad-day"):ev.k==="grow"?"grow-"+ev.tier:ev.k==="grad"?"graduate":ev.k);
+  if(gradEvent(ev,then))return;
   if(ev.k==="day"){
     const dv=openDialog((ev.good?'<span class="bigstar" style="width:110px;height:110px;display:block">'+ICON.star+"</span>":"")+"<h3>"+Z(ev.good?"昨天是好日子！":"昨天沒有照顧好")+"</h3><p>"+Z(ev.good?"該做的事都做好了，得到 5 顆星星！":ev.reasons.join("、")+"。今天再加油！")+'</p><button class="ybtn" data-close>'+Z("知道了")+"</button>");then(dv);if(ev.good)celebrate(dv,{stars:true});
   }else if(ev.k==="hatch"){
@@ -3789,6 +3813,7 @@ const NEWM={crabarch:{h:.75,p:[.55,.25],ry:-.4},weedbush:{h:.6,p:[1.65,-1.1],ry:
   submarine:{h:.45,p:[.35,-.55],y:1.35,ry:-.5,float:1},seadragon:{h:.85,p:[-1.55,.25],y:1.25,ry:1.2,float:1},shipwreck:{h:1.3,p:[-1.95,-.95],ry:.5}};
 const NEWC={};let newDecorTO=0;
 function newModel(id){
+  if(NEWM[id]&&NEWM[id].gen){if(!NEWC[id]){const o=propFrom([NEWM[id].gen()],NEWM[id].h);o.traverse(q=>{if(q.isMesh)q.castShadow=true});NEWC[id]={state:"ready",obj:o}}return NEWC[id].obj}
   const c=NEWC[id];if(c)return c.obj||null;
   NEWC[id]={state:"loading"};
   const fail=()=>{NEWC[id].state="err"};
@@ -3906,14 +3931,14 @@ function clownInstance(){if(!XM.clown)return guppyModel(0);const m=THREE.Skeleto
 /* ---------- 3D thumbnails ---------- */
 let thumbR=null,thumbScene=null,thumbCam=null;const thumbs={};
 function thumb(id,size){
-  if(typeof NEWM!=="undefined"&&NEWM[id])return"models/"+id+".png";
+  if(typeof NEWM!=="undefined"&&NEWM[id]&&!NEWM[id].gen)return"models/"+id+".png";
   size=size||200;const key=id+"@"+size;if(thumbs[key])return thumbs[key];
   try{
     if(!thumbR){thumbR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thumbR.outputEncoding=THREE.sRGBEncoding;thumbR.setPixelRatio(1);
       thumbScene=new THREE.Scene();thumbScene.add(new THREE.HemisphereLight(0xffffff,0x7a8a60,.5));const d=new THREE.DirectionalLight(0xfff6e6,.8);d.position.set(3,6,5);thumbScene.add(d);thumbCam=new THREE.PerspectiveCamera(28,1,.01,100)}
     let obj;
     if(id.startsWith("sp_")){obj=makeTurtle(SPECIES[id.slice(3)]);obj.rotation.y=.8}
-    else obj=itemModel(id);
+    else obj=NEWM[id]&&NEWM[id].gen?propFrom([NEWM[id].gen()],NEWM[id].h):itemModel(id);
     thumbScene.add(obj);obj.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new V3()),r=box.getSize(new V3()).length()/2;
     const dir=id.startsWith("sp_")?new V3(.12,.32,1).normalize():new V3(.55,.55,.85).normalize();
@@ -4052,7 +4077,7 @@ function poopMigrate(){
   if(!S||S.migPoop1)return;S.migPoop1=true;
   let n=0;(S.history||[]).forEach(h=>{if(!h.good&&h.reasons&&h.reasons.length===1&&h.reasons[0]==="便便沒有撿起來"){h.good=true;h.reasons=[];h.fixed=1;n++;
     S.goodDays++;S.stars+=5;if(S.goodDays===10||S.goodDays===20)S.events.push({k:"grow",at:nowMs(),tier:S.goodDays/10})}});
-  if(S.goodDays>=30&&!S.graduated){S.graduated=true;S.events.push({k:"grad",at:nowMs()})}
+  gradCheck(S,nowMs())
   if(n){S.poopFixN=n}
   save();
 }
@@ -4306,6 +4331,7 @@ function tap(e){
     return;
   }
   if(S.phase==="tank"&&!dbl&&poopG.children.length){const ph=ray.intersectObjects(poopG.children,true)[0];if(ph){let o=ph.object;while(o.parent&&o.parent!==poopG)o=o.parent;scoopPoop(o);return}}
+  if(!dbl&&certG&&certG.visible&&ray.intersectObject(certG,true).length){openCert();return}
   const hitT=S.phase==="tank"&&turtle&&turtle.visible&&ray.intersectObject(turtle,true).length;
   if(dbl){
     if(hitT){if(follow)resetView();else{startFollow();say("鏡頭跟著"+S.name+"！再點兩下就回到全景。")}}
@@ -4792,6 +4818,180 @@ function toggleSound(){
   const _hatch=hatch;hatch=function(s,ms){_hatch(s,ms);sfx("fanfare",.4)};
   document.addEventListener("pointerdown",e=>{if(e.target.closest(".cb,.tile,.ybtn,.gbtn,.back,.ring,.gear,button.cur"))sfx("click")},true);
 }
+
+/* ================= Graduation: 30-day exam, certificate (on the window), cap, 60/100 milestones, graduate-only treasures ================= */
+Object.assign(ZY,{"懂":"ㄉㄨㄥˇ","枚":"ㄇㄟˊ","標":"ㄅㄧㄠ","獎":"ㄐㄧㄤˇ","盃":"ㄅㄟ","目":"ㄇㄨˋ","章":"ㄓㄤ","糕":"ㄍㄠ","考":"ㄎㄠˇ","達":"ㄉㄚˊ","銀":"ㄧㄣˊ","領":"ㄌㄧㄥˇ",
+  "還差":"ㄏㄞˊ ㄔㄚ","差一點點":"ㄔㄚ ㄧˋ ㄉㄧㄢˇ ㄉㄧㄢˇ","了不起":"ㄌㄧㄠˇ ㄅㄨˋ ㄑㄧˇ","畢業考試":"ㄅㄧˋ ㄧㄝˋ ㄎㄠˇ ㄕˋ","載著":"ㄗㄞˋ ˙ㄓㄜ","戴著":"ㄉㄞˋ ˙ㄓㄜ","戴上":"ㄉㄞˋ ㄕㄤˋ","掛在":"ㄍㄨㄚˋ ㄗㄞˋ",
+  "目標":"ㄇㄨˋ ㄅㄧㄠ","獎章":"ㄐㄧㄤˇ ㄓㄤ","獎盃":"ㄐㄧㄤˇ ㄅㄟ","蛋糕":"ㄉㄢˋ ㄍㄠ","熱氣球":"ㄖㄜˋ ㄑㄧˋ ㄑㄧㄡˊ","答對":"ㄉㄚˊ ㄉㄨㄟˋ","一枚":"ㄧˋ ㄇㄟˊ","一頂":"ㄧˋ ㄉㄧㄥˇ","銀色":"ㄧㄣˊ ㄙㄜˋ",
+  "領取":"ㄌㄧㄥˇ ㄑㄩˇ","通過":"ㄊㄨㄥ ㄍㄨㄛˋ","再考":"ㄗㄞˋ ㄎㄠˇ","看結果":"ㄎㄢˋ ㄐㄧㄝˊ ㄍㄨㄛˇ","收起來":"ㄕㄡ ㄑㄧˇ ˙ㄌㄞ","一下":"ㄧˊ ㄒㄧㄚˋ","一次":"ㄧˊ ㄘˋ","飄來飄去":"ㄆㄧㄠ ㄌㄞˊ ㄆㄧㄠ ㄑㄩˋ","亮晶晶":"ㄌㄧㄤˋ ㄐㄧㄥ ㄐㄧㄥ"});
+var GRAD_N=10,GRAD_PASS=7,MILES=[[60,30],[100,50]];
+var CAP_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12 4 24l28 12 28-12z" fill="#2f3a5c"/><path d="M16 29v11c0 5 7 9 16 9s16-4 16-9V29l-16 7z" fill="#3d4a72"/><path d="M32 24l18 3v14" fill="none" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/><path d="M47.5 40h5l1.5 9h-8z" fill="#f2c14e"/><circle cx="32" cy="24" r="2.6" fill="#f2c14e"/></svg>';
+function MEDAL_SVG(n){const c=n>=100?["#f6c945","#d89a16"]:n>=60?["#e3e8ef","#9aa6b6"]:["#8fd16f","#3f8f33"];
+  return '<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M20 2h10l6 22h-10zM44 2H34l-6 22h10z" fill="'+(n>=100?"#e9553f":n>=60?"#3fa6e8":"#f29b3a")+'"/><circle cx="32" cy="44" r="24" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="4"/><circle cx="32" cy="44" r="17" fill="none" stroke="'+c[1]+'" stroke-width="1.6" stroke-dasharray="3 3"/><text x="32" y="51" text-anchor="middle" font-size="'+(n>=100?17:20)+'" font-weight="900" font-family="system-ui,sans-serif" fill="'+(n>=60&&n<100?"#4c5866":"#fff")+'">'+n+"</text></svg>"}
+function gradCheck(s,ms){if(s.goodDays>=30&&!s.graduated)s.gradReady=true;mileCheck(s,ms)}
+function mileCheck(s,ms){if(!s||!s.graduated)return;s.miles=s.miles||{};MILES.forEach(([n,st])=>{if(s.goodDays>=n&&!s.miles[n]){s.miles[n]=dateKey(ms||nowMs());s.stars+=st;s.events.push({k:"mile",n,st,at:ms||nowMs()})}})}
+function gradToday(){return dateKey(nowMs())}
+function gradMig(){if(!S||S.phase!=="tank")return;
+  if(S.graduated&&!S.gradAt){S.gradAt=gradToday();S.gradOld=1;if(S.capOn==null)S.capOn=true;S.events.push({k:"gradnews",at:nowMs()});mileCheck(S,nowMs())}
+  if(S.goodDays>=30&&!S.graduated)S.gradReady=true}
+function gradNag(){if(!S||S.phase!=="tank"||S.graduated||!S.gradReady)return;const d=gradToday();if(S.gradAsk===d)return;
+  const e=S.gradExam;if(e&&e.date===d&&e.done)return;S.gradAsk=d;S.events.push({k:"gradexam",at:nowMs()})}
+function gradStage(){const g=S.goodDays||0;return!S.graduated?{t:"30 天畢業挑戰",a:0,b:30}:g<60?{t:"60 天挑戰",a:30,b:60}:{t:"100 天挑戰",a:60,b:100}}
+function gradFmt(k){const p=String(k||"").split("-");return p.length===3?p[0]+"/"+(+p[1])+"/"+(+p[2]):k||""}
+
+/* ---- the exam: 10 questions picked from facts she has already opened; 7 right to graduate; one try per day ---- */
+var gxIdx=0;
+function gradNewExam(){const n=Math.min(QUIZ.length,FACTS.length,Math.max(factsOpen(),GRAD_N+2)),r=seeded(gradToday()+"#grad#"+(S.created||"")),pool=[...Array(n).keys()].filter(i=>QUIZ[i]);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return{date:gradToday(),picked:pool.slice(0,GRAD_N),ans:{},done:false,right:0}}
+function openGradExam(){if(!S)return;if(S.graduated)return openCert();
+  let e=S.gradExam;if(!e||e.date!==gradToday()){e=S.gradExam=gradNewExam();S.gradTries=(S.gradTries||0)+1;S.gradAsk=gradToday();save();gc("grad-exam")}
+  const f=e.picked.findIndex(i=>e.ans[i]==null);gxIdx=e.done||f<0?e.picked.length:f;gradExamRender()}
+function gradExamRender(fb){
+  const Q=S.gradExam,n=Q.picked.length,right=Q.picked.filter(i=>Q.ans[i]===true).length,
+    dots='<div class="qdots gx">'+Q.picked.map((i,k)=>'<i class="'+(Q.ans[i]===true?"ok":Q.ans[i]===false?"no":k===gxIdx?"cur":"")+'"></i>').join("")+"</div>";
+  let h;
+  if(gxIdx>=n){
+    const pass=right>=GRAD_PASS;
+    h='<div class="qwrap"><div class="qcard qend">'+dots+'<span class="gxbig">'+(pass?CAP_SVG:"💪")+"</span><h3>"+Z(pass?"答對 "+right+" 題，通過畢業考試了！":"答對 "+right+" 題，還差 "+(GRAD_PASS-right)+" 題")+"</h3><p>"+Z(pass?"你真的很懂怎麼照顧烏龜！快去領畢業證書吧。":"沒關係！明天可以再考一次。先去小知識複習一下吧。")+'</p><div class="qbtns">'+(pass?'<button class="ybtn" id="gxcert">'+Z("領取畢業證書")+"</button>":'<button class="ybtn" id="qbook">'+Z("去看小知識")+'</button><button class="gbtn" data-back2>'+Z("回到水缸")+"</button>")+"</div></div></div>";
+  }else{
+    const fi=Q.picked[gxIdx],O=quizOpts(fi,Q.date),ans=Q.ans[fi];
+    h='<div class="qwrap"><div class="qcard">'+dots+'<div class="qno en">Q'+(gxIdx+1)+" / "+n+'</div><div class="qq"><span>'+Z(O.q)+'</span><button class="speak" id="qspeak" aria-label="念給我聽">'+ICON.speak+"</button></div>"+(O.tf?'<p class="note">'+Z("這句話對不對？")+"</p>":"")+'<div class="qopts'+(O.tf?" tf":"")+'">'+O.opts.map((o,k)=>{let c="";if(ans!=null){if(k===O.c)c=" right";else if(fb&&fb.pick===k)c=" wrong";else c=" dim"}return'<button class="qopt'+c+'" data-o="'+k+'"'+(ans!=null?" disabled":"")+">"+(O.tf?(k===0?"⭕ ":"❌ "):"")+Z(o)+"</button>"}).join("")+"</div>";
+    if(ans!=null){h+='<div class="qfb '+(ans?"ok":"no")+'"><b>'+Z(ans?"答對了！":"再想想看！正確答案是："+O.opts[O.c])+'</b><span class="qfact">'+factImg(FACTS[fi].i)+"<span>"+Z(FACTS[fi].t)+'</span></span></div><div class="qbtns"><button class="ybtn" id="qnext">'+Z(gxIdx+1<n?"下一題":"看結果")+"</button></div>"}
+    h+="</div></div>";
+  }
+  const v=openScreen("畢業考試",h);v.classList.add("quiz");v.classList.add("gxam");
+  v.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>gradAnswer(+b.dataset.o));
+  const sp=v.querySelector("#qspeak");if(sp){const O=quizOpts(Q.picked[gxIdx],Q.date);sp.onclick=()=>speak(O.q+(O.tf?"這句話對不對？":"")+O.opts.join("，還是")+"？")}
+  const nx=v.querySelector("#qnext");if(nx)nx.onclick=()=>{gxIdx++;gradExamRender();if(gxIdx>=n&&S.graduated){sfx("fanfare");setTimeout(()=>{const g=document.querySelector("#veil .qend");if(g)confetti({gold:true,stars:true})},200)}};
+  const bk=v.querySelector("#qbook");if(bk)bk.onclick=()=>openBook();
+  const b2=v.querySelector("[data-back2]");if(b2)b2.onclick=()=>{closeSheet();render()};
+  const gc2=v.querySelector("#gxcert");if(gc2)gc2.onclick=()=>{closeSheet();render();showEvents()};
+}
+function gradAnswer(k){
+  const Q=S.gradExam,fi=Q.picked[gxIdx];if(Q.ans[fi]!=null)return;
+  const O=quizOpts(fi,Q.date),ok=k===O.c;Q.ans[fi]=ok;sfx(ok?"coin":"shy");
+  if(Q.picked.every(i=>Q.ans[i]!=null)){Q.done=true;Q.right=Q.picked.filter(i=>Q.ans[i]===true).length;if(Q.right>=GRAD_PASS)gradPass(Q.right);else gc("grad-fail")}
+  save();render();gradExamRender({pick:k});
+  if(typeof speak==="function")speak(ok?"答對了！":"再想想看，正確答案是"+O.opts[O.c]);
+}
+function gradPass(right){S.graduated=true;S.gradReady=false;S.gradAt=gradToday();S.gradScore=right;if(S.capOn==null)S.capOn=true;S.stars+=20;S.events.push({k:"grad",at:nowMs()});mileCheck(S,nowMs());gc("graduate")}
+
+/* ---- event dialogs ---- */
+function gradEvent(ev,then){
+  if(ev.k==="gradexam"){
+    const again=(S.gradTries||0)>0;
+    const v=openDialog('<span class="gxbig">'+CAP_SVG+"</span><h3>"+Z(again?"再挑戰一次畢業考試！":"30 個好日子達成了！")+"</h3><p>"+Z(again?"上次差一點點，今天再試一次吧！一共 10 題，答對 7 題就能畢業。":"要畢業，還要通過畢業考試：一共 10 題，答對 7 題就能畢業！題目都是你看過的小知識喔。")+'</p><div class="qbtns"><button class="ybtn" id="gxgo">'+Z("開始考試")+'</button><button class="gbtn" data-close>'+Z("等一下再考")+"</button></div>");
+    then(v);if(!again)celebrate(v,{stars:true});v.querySelector("#gxgo").onclick=()=>openGradExam();return true}
+  if(ev.k==="grad"){
+    const v=openDialog('<img class="big" src="'+thumb("sp_"+S.species,300)+'" alt=""><h3>'+Z("恭喜畢業！")+"</h3><p>"+Z("你照顧"+S.name+"度過了 30 個好日子，也通過了畢業考試，得到 20 顆星星！")+"</p><p>"+Z(S.name+"戴上了畢業帽，證書掛在窗邊，商店也多了畢業生的寶物！")+'</p><div class="qbtns"><button class="ybtn" id="gdcert">'+Z("看畢業證書")+'</button><button class="gbtn" data-close>'+Z("繼續照顧"+S.name)+"</button></div>",{cls:"cert"});
+    then(v);celebrate(v,{gold:true,stars:true,n:W2()?50:80,dur:3200});v.querySelector("#gdcert").onclick=()=>{openCert();const c=document.querySelector("#veil");if(c)then(c)};return true}
+  if(ev.k==="gradnews"){
+    const v=openDialog('<span class="gxbig">'+CAP_SVG+"</span><h3>"+Z("畢業生的新禮物！")+"</h3><p>"+Z(S.name+"戴上了畢業帽，畢業證書也掛在窗邊了，點一下就能看。商店裡還多了畢業生才有的寶物！")+"</p><p>"+Z("接下來還有 60 天和 100 天的挑戰，可以拿到銀色和金色獎章喔。")+'</p><div class="qbtns"><button class="ybtn" data-close>'+Z("好棒！")+"</button></div>");
+    then(v);celebrate(v,{stars:true});return true}
+  if(ev.k==="mile"){
+    const gold=ev.n>=100;
+    const v=openDialog('<span class="gxbig medal">'+MEDAL_SVG(ev.n)+"</span><h3>"+Z(ev.n+" 個好日子！")+"</h3><p>"+Z(gold?"你已經照顧"+S.name+" 100 個好日子了，真是了不起的烏龜主人！得到 "+ev.st+" 顆星星，畢業證書上多了一枚金色獎章。":"你已經照顧"+S.name+" 60 個好日子了！得到 "+ev.st+" 顆星星，畢業證書上多了一枚銀色獎章。下一個目標是 100 個好日子！")+'</p><div class="qbtns"><button class="ybtn" data-close>'+Z("好棒！")+"</button></div>");
+    then(v);celebrate(v,{gold,stars:true});sfx("fanfare");return true}
+  return false;
+}
+
+/* ---- the certificate ---- */
+function openCert(){if(!S||!S.graduated)return;const mi=S.miles||{};
+  const med=(n,on)=>'<div class="cm'+(on?" on":"")+'">'+MEDAL_SVG(n)+"<span>"+Z(n+" 天")+"</span></div>";
+  openDialog('<div class="certp"><div class="cert-t">'+Z("畢業證書")+'</div><img class="cert-img" src="'+thumb("sp_"+S.species,300)+'" alt=""><p class="cert-n">'+Z(S.name)+'</p><p class="cert-s">'+Z(SP().name+"・"+S.sex)+'</p><p class="cert-b">'+Z("恭喜你照顧"+S.name+"度過 30 個好日子，通過畢業考試，成為一個好的烏龜主人！")+'</p><div class="cert-meta"><span>'+Z("畢業日期")+' <b class="en">'+gradFmt(S.gradAt)+"</b></span>"+(S.gradScore!=null?"<span>"+Z("畢業考試")+' <b class="en">'+S.gradScore+" / 10</b></span>":"")+"<span>"+Z("好日子")+' <b class="en">'+S.goodDays+"</b></span></div>"+'<div class="cert-m">'+med(30,1)+med(60,mi[60])+med(100,mi[100])+"</div></div>",{cls:"certd"});
+  gc("cert-open")}
+
+/* ---- framed certificate hanging in the window (the walls are hidden behind the HUD on iPad and phone) ---- */
+var certG=null,certKey="",certPaper=null;
+function certTex(){const mi=S.miles||{};return cvTex(640,480,(x,w,h)=>{
+  x.fillStyle="#fffaf0";x.fillRect(0,0,w,h);
+  x.strokeStyle="#d9a93a";x.lineWidth=10;x.strokeRect(18,18,w-36,h-36);x.lineWidth=3;x.strokeRect(34,34,w-68,h-68);
+  x.fillStyle="#2f6d2b";x.textAlign="center";x.textBaseline="middle";
+  x.font="900 74px 'Noto Sans TC',sans-serif";x.fillText("畢業證書",w/2,108);
+  x.fillStyle="#1f3519";x.font="700 50px 'Noto Sans TC',sans-serif";x.fillText(S.name,w/2,196);
+  x.fillStyle="#5b6e53";x.font="500 28px 'Noto Sans TC',sans-serif";x.fillText("30 個好日子・通過畢業考試",w/2,252);
+  x.font="500 24px 'Noto Sans TC',sans-serif";x.fillText(gradFmt(S.gradAt),w/2,292);
+  [[30,1,["#8fd16f","#3f8f33"]],[60,mi[60],["#e3e8ef","#9aa6b6"]],[100,mi[100],["#f6c945","#d89a16"]]].forEach(([n,on,c],i)=>{const cx=w/2+(i-1)*120,cy=378;
+    x.globalAlpha=on?1:.28;x.fillStyle=c[0];x.strokeStyle=c[1];x.lineWidth=6;x.beginPath();x.arc(cx,cy,40,0,6.2832);x.fill();x.stroke();
+    x.fillStyle=n===60?"#4c5866":"#fff";x.font="900 "+(n>=100?26:30)+"px system-ui,sans-serif";x.fillText(n,cx,cy+2);x.globalAlpha=1});
+})}
+function certSync(){
+  const want=!!(S&&S.graduated&&(S.phase==="tank"||S.phase==="dead"));
+  if(!want){if(certG)certG.visible=false;return}
+  if(!certG){
+    certG=new THREE.Group();certG.name="cert";
+    const wood=M(0xb98a5a,{roughness:.75}),gold=M(0xe2b54a,{roughness:.35,metalness:.4}),rib=M(0xe9553f,{roughness:.6});
+    const W=1.3,H=.98;
+    ad(certG,mk(RBox(W+.14,H+.14,.06,.03),wood,0,0,-.01));
+    certPaper=ad(certG,mk(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({roughness:.9})));certPaper.position.z=.026;
+    for(const s of [-1,1]){const r=ad(certG,mk(RBox(.035,.62,.012,.005),rib,s*.2,.72,-.02));r.rotation.z=s*.58}
+    ad(certG,mk(new THREE.SphereGeometry(.05,12,10),gold,0,.98,-.02));
+    const bw=ad(certG,mk(new THREE.TorusGeometry(.07,.025,8,16),rib,0,.98,0));bw.scale.set(1.3,.7,1);
+    certG.traverse(o=>{if(o.isMesh)o.castShadow=true});
+    certG.position.set(-2.55,4.72,WALLZ+.42);certG.rotation.z=.03;ROOM.add(certG);
+  }
+  certG.visible=true;
+  const key=[S.name,S.gradAt,(S.miles||{})[60]?1:0,(S.miles||{})[100]?1:0,document.fonts&&document.fonts.status].join("|");
+  if(key!==certKey){certKey=key;if(certPaper.material.map)certPaper.material.map.dispose();certPaper.material.map=certTex();certPaper.material.needsUpdate=true}
+}
+
+/* ---- small, not-too-big graduation cap on the turtle's head ---- */
+function gradCapG(){const g=new THREE.Group(),navy=M(0x2f3a5c,{roughness:.6}),gold=M(0xf2c14e,{roughness:.35,metalness:.3});
+  ad(g,mk(new THREE.CylinderGeometry(.15,.165,.1,22),navy,0,.05,0));
+  ad(g,mk(RBox(.42,.028,.42,.01),navy,0,.112,0));
+  ad(g,mk(new THREE.SphereGeometry(.022,10,8),gold,0,.13,0));
+  ad(g,mk(tubeG([[0,.128,0],[.1,.13,.08],[.17,.12,.15],[.18,.06,.17]],.008,12,6),gold));
+  ad(g,mk(new THREE.CylinderGeometry(.018,.03,.07,8),gold,.18,.025,.17));
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+var CAP_POS=[0,.8,.3],CAP_ROT=[-.3,0,0],CAP_S=1.15;
+function capSync(){if(!turtle)return;const want=!!(S&&S.graduated&&S.capOn!==false&&S.phase==="tank");let c=turtle.userData.cap;
+  if(want&&!c){const nk=turtle.getObjectByName("neck");if(!nk)return;c=gradCapG();c.position.set(...CAP_POS);c.rotation.set(...CAP_ROT);c.scale.setScalar(CAP_S);nk.add(c);turtle.userData.cap=c}
+  if(c)c.visible=want}
+
+/* ---- graduate-only treasures (built in code; can be swapped for Meshy models later) ---- */
+function gdStar(r,d){const s=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?s.lineTo(x,y):s.moveTo(x,y)}s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:d*.35,bevelSize:r*.08,bevelSegments:2});g.translate(0,0,-d/2);return g}
+function gdTrophy(){const g=new THREE.Group(),gold=M(0xf2c14e,{metalness:.55,roughness:.28}),wood=M(0x8a5a3b,{roughness:.8}),cream=M(0xfff3d6,{roughness:.6});
+  ad(g,mk(RBox(.66,.22,.66,.06),wood,0,.11,0));ad(g,mk(RBox(.48,.08,.48,.03),wood,0,.26,0));
+  ad(g,mk(RBox(.34,.12,.015,.01),gold,0,.12,.335));
+  ad(g,mk(latheG([[0,0],[.13,0],[.13,.03],[.05,.07],[.04,.22],[.08,.27],[.2,.36],[.26,.52],[.28,.64],[.255,.64],[.24,.55],[0,.42]],32),gold,0,.3,0));
+  for(const s of [-1,1]){const h=ad(g,mk(new THREE.TorusGeometry(.11,.024,8,18,Math.PI),gold,s*.25,.78,0));h.rotation.z=s>0?-Math.PI/2:Math.PI/2}
+  const st=ad(g,mk(gdStar(.13,.05),M(0xffd84d,{metalness:.3,roughness:.3,emissive:0x6b4a00,emissiveIntensity:.25}),0,1.1,0));st.rotation.y=.2;
+  ad(g,mk(new THREE.CylinderGeometry(.02,.02,.14,8),gold,0,.98,0));
+  const p=ad(g,mk(new THREE.SphereGeometry(.05,12,10),cream,0,.69,.24));p.scale.set(1,1,.3);
+  return g}
+function gdCake(){const g=new THREE.Group(),cream=M(0xfff4e8,{roughness:.55}),pink=M(0xf7a8c4,{roughness:.5}),pink2=M(0xfbd0df,{roughness:.55}),red=M(0xe63b4a,{roughness:.4});
+  ad(g,mk(new THREE.CylinderGeometry(.52,.5,.04,32),M(0xdff1f7,{roughness:.3}),0,.02,0));
+  ad(g,mk(new THREE.CylinderGeometry(.42,.42,.28,32),cream,0,.18,0));
+  ad(g,mk(new THREE.TorusGeometry(.4,.045,10,32),pink,0,.32,0)).rotation.x=Math.PI/2;
+  for(let i=0;i<14;i++){const a=i/14*6.2832,d=ad(g,mk(new THREE.SphereGeometry(.045,10,8),pink,Math.cos(a)*.41,.28-(i%3)*.03,Math.sin(a)*.41));d.scale.set(1,1.6+(i%3)*.4,1)}
+  ad(g,mk(new THREE.CylinderGeometry(.27,.27,.22,32),pink2,0,.43,0));
+  ad(g,mk(new THREE.TorusGeometry(.26,.035,10,28),cream,0,.54,0)).rotation.x=Math.PI/2;
+  for(let i=0;i<6;i++){const a=i/6*6.2832+.3;const b=ad(g,mk(new THREE.SphereGeometry(.05,10,8),red,Math.cos(a)*.34,.36,Math.sin(a)*.34));b.scale.set(1,1.2,1)}
+  const cols=[0xffd166,0x7fc8f8,0x8bd3a5,0xff8fa3,0xb59cff];for(let i=0;i<26;i++){const a=i*2.4,r=.05+(i%7)*.03;const sp=ad(g,mk(new THREE.CylinderGeometry(.008,.008,.04,5),M(cols[i%5]),Math.cos(a)*r,.545,Math.sin(a)*r));sp.rotation.set(Math.PI/2,0,a)}
+  const cap=gradCapG();cap.scale.setScalar(.55);cap.position.set(0,.54,0);cap.rotation.y=.5;g.add(cap);
+  return g}
+function gdBalloon(){const g=new THREE.Group(),cols=[0xff8fa3,0xffd166,0x8bd3a5,0x7fc8f8];
+  const prof=[[.06,0],[.1,.04],[.2,.14],[.32,.32],[.4,.55],[.42,.75],[.39,.95],[.3,1.1],[.16,1.19],[0,1.22]].map(p=>new THREE.Vector2(p[0],p[1]));
+  for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.LatheGeometry(prof,6,i/8*Math.PI*2,Math.PI/4),M(cols[i%4],{roughness:.55,side:THREE.DoubleSide}));m.position.y=.32;g.add(m)}
+  ad(g,mk(new THREE.TorusGeometry(.065,.012,6,16),M(0x8a5a3b),0,.32,0)).rotation.x=Math.PI/2;
+  const bk=M(0xb07a45,{roughness:.9});ad(g,mk(RBox(.24,.16,.24,.03),bk,0,-.1,0));ad(g,mk(RBox(.27,.03,.27,.012),M(0x8a5a3b),0,-.02,0));
+  const rope=M(0x6b4a2e);for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ad(g,mk(tubeG([[x*.11,-.02,z*.11],[x*.05,.32,z*.05]],.006,4,4),rope))}
+  const tg=M(0x6fb84f,{roughness:.6});ad(g,mk(new THREE.SphereGeometry(.06,12,10),tg,.03,.07,.02));
+  for(const s of [-1,1])ad(g,mk(new THREE.SphereGeometry(.012,8,6),M(0x1a1a1a),.03+s*.03,.09,.075));
+  return g}
+function gradTaskRow(){if(S.graduated)return'<button class="gbtn gxrow" onclick="openCert()">'+CAP_SVG+"<span>"+Z("看畢業證書")+"</span></button>";
+  if(S.gradReady){const e=S.gradExam,done=e&&e.date===gradToday()&&e.done;return'<button class="ybtn gxrow"'+(done?" disabled":"")+' onclick="openGradExam()">'+CAP_SVG+"<span>"+Z(done?"明天可以再考畢業考試":"開始畢業考試")+"</span></button>"}return""}
+function gradExtras(){
+  Object.assign(NEWM,{gd_trophy:{h:.8,ry:.3,gen:gdTrophy},gd_cake:{h:.6,ry:-.2,gen:gdCake},gd_balloon:{h:.95,p:[1.55,.3],y:1.45,ry:.4,float:1,gen:gdBalloon}});
+  Object.assign(FLOORD,{gd_trophy:[1,.8],gd_cake:[0,.6]});
+  SHOP.push(
+    {id:"gd_trophy",kind:"deco",name:"星星獎盃",days:0,price:8,isNew:1,grad:1,d:"畢業生才有的金色獎盃，最上面有一顆亮晶晶的星星。"},
+    {id:"gd_cake",kind:"deco",name:"畢業蛋糕",days:0,price:8,isNew:1,grad:1,d:"兩層的草莓蛋糕，最上面還戴著一頂小小的畢業帽。是裝飾品，不能吃喔！"},
+    {id:"gd_balloon",kind:"deco",name:"彩虹熱氣球",days:0,price:10,isNew:1,grad:1,d:"載著一隻小烏龜的彩虹熱氣球，會在水裡慢慢飄來飄去。"});
+}
+gradExtras();
 
 /* ================= Main loop ================= */
 function tick(force){
