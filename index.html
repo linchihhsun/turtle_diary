@@ -4884,10 +4884,10 @@ function gradEvent(ev,then){
     const v=openDialog('<span class="gxbig">'+CAP_SVG+"</span><h3>"+Z(again?"再挑戰一次畢業考試！":"30 個好日子達成了！")+"</h3><p>"+Z(again?"上次差一點點，今天再試一次吧！一共 10 題，答對 7 題就能畢業。":"要畢業，還要通過畢業考試：一共 10 題，答對 7 題就能畢業！題目都是你看過的小知識喔。")+'</p><div class="qbtns"><button class="ybtn" id="gxgo">'+Z("開始考試")+'</button><button class="gbtn" data-close>'+Z("等一下再考")+"</button></div>");
     then(v);if(!again)celebrate(v,{stars:true});v.querySelector("#gxgo").onclick=()=>openGradExam();return true}
   if(ev.k==="grad"){
-    const v=openDialog('<img class="big" src="'+thumb("sp_"+S.species,300)+'" alt=""><h3>'+Z("恭喜畢業！")+"</h3><p>"+Z("你照顧"+S.name+"度過了 30 個好日子，也通過了畢業考試，得到 20 顆星星！")+"</p><p>"+Z(S.name+"戴上了畢業帽，證書掛在窗戶上方，商店也多了畢業生的寶物！")+'</p><div class="qbtns"><button class="ybtn" id="gdcert">'+Z("看畢業證書")+'</button><button class="gbtn" data-close>'+Z("繼續照顧"+S.name)+"</button></div>",{cls:"cert"});
+    const v=openDialog('<img class="big" src="'+thumb("sp_"+S.species,300)+'" alt=""><h3>'+Z("恭喜畢業！")+"</h3><p>"+Z("你照顧"+S.name+"度過了 30 個好日子，也通過了畢業考試，得到 20 顆星星！")+"</p><p>"+Z(S.name+"戴上了畢業帽，證書掛在床上方的牆上，商店也多了畢業生的寶物！")+'</p><div class="qbtns"><button class="ybtn" id="gdcert">'+Z("看畢業證書")+'</button><button class="gbtn" data-close>'+Z("繼續照顧"+S.name)+"</button></div>",{cls:"cert"});
     then(v);celebrate(v,{gold:true,stars:true,n:W2()?50:80,dur:3200});v.querySelector("#gdcert").onclick=()=>{openCert();const c=document.querySelector("#veil");if(c)then(c)};return true}
   if(ev.k==="gradnews"){
-    const v=openDialog('<span class="gxbig">'+CAP_SVG+"</span><h3>"+Z("畢業生的新禮物！")+"</h3><p>"+Z(S.name+"戴上了畢業帽，畢業證書也掛在窗戶上方了，點一下就能看。商店裡還多了畢業生才有的寶物！")+"</p><p>"+Z("接下來還有 60 天和 100 天的挑戰，可以拿到銀色和金色獎章喔。")+'</p><div class="qbtns"><button class="ybtn" data-close>'+Z("好棒！")+"</button></div>");
+    const v=openDialog('<span class="gxbig">'+CAP_SVG+"</span><h3>"+Z("畢業生的新禮物！")+"</h3><p>"+Z(S.name+"戴上了畢業帽，畢業證書也掛在床上方的牆上了，點一下就能看。商店裡還多了畢業生才有的寶物！")+"</p><p>"+Z("接下來還有 60 天和 100 天的挑戰，可以拿到銀色和金色獎章喔。")+'</p><div class="qbtns"><button class="ybtn" data-close>'+Z("好棒！")+"</button></div>");
     then(v);celebrate(v,{stars:true});return true}
   if(ev.k==="mile"){
     const gold=ev.n>=100;
@@ -4902,7 +4902,7 @@ function openCert(){if(!S||!S.graduated)return;const mi=S.miles||{};
   openDialog('<div class="certp"><div class="cert-t">'+Z("畢業證書")+'</div><img class="cert-img" src="'+thumb("sp_"+S.species,300)+'" alt=""><p class="cert-n">'+Z(S.name)+'</p><p class="cert-s">'+Z(SP().name+"・"+S.sex)+'</p><p class="cert-b">'+Z("恭喜你照顧"+S.name+"度過 30 個好日子，通過畢業考試，成為一個好的烏龜主人！")+'</p><div class="cert-meta"><span>'+Z("畢業日期")+' <b class="en">'+gradFmt(S.gradAt)+"</b></span>"+(S.gradScore!=null?"<span>"+Z("畢業考試")+' <b class="en">'+S.gradScore+" / 10</b></span>":"")+"<span>"+Z("好日子")+' <b class="en">'+S.goodDays+"</b></span></div>"+'<div class="cert-m">'+med(30,1)+med(60,mi[60])+med(100,mi[100])+"</div></div>",{cls:"certd"});
   gc("cert-open")}
 
-/* ---- framed certificate above the window (the side walls are hidden behind the HUD on iPad and phone) ---- */
+/* ---- framed certificate on the wall above the bed (above the Christmas wreath while it is up) ---- */
 var certG=null,certKey="",certPaper=null;
 function certTex(){const mi=S.miles||{};return cvTex(640,480,(x,w,h)=>{
   x.fillStyle="#fffaf0";x.fillRect(0,0,w,h);
@@ -4929,7 +4929,7 @@ function certSync(){
     ad(certG,mk(new THREE.SphereGeometry(.05,12,10),gold,0,.98,-.02));
     const bw=ad(certG,mk(new THREE.TorusGeometry(.07,.025,8,16),rib,0,.98,0));bw.scale.set(1.3,.7,1);
     certG.traverse(o=>{if(o.isMesh)o.castShadow=true});
-    certG.position.set(0,6.5,WALLZ+.3);certG.scale.setScalar(.74);ROOM.add(certG);
+    certG.position.set(6.62,(typeof XMAS!=="undefined"&&XMAS)?5.55:4.5,WALLZ+.12);certG.scale.setScalar(.8);ROOM.add(certG);
   }
   certG.visible=true;
   const key=[S.name,S.gradAt,(S.miles||{})[60]?1:0,(S.miles||{})[100]?1:0,document.fonts&&document.fonts.status].join("|");
