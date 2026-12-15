@@ -821,6 +821,15 @@ button.cur.stp:active{transform:scale(.95)}
 .cm svg{width:54px;height:61px}.cm span{font-size:14px;font-weight:700;color:#5b6e53}
 .dialog.cert img.big{max-height:170px;width:auto}
 @media (max-width:520px){.cert-t{font-size:27px;letter-spacing:.02em}.cert-n{font-size:24px}.cert-img{width:92px;height:92px}.dialog.cert img.big{max-height:110px}.gxbig{width:92px;height:92px}.gxbig.medal{width:78px;height:88px}.certp{padding:18px 12px 14px}.cert-m{gap:12px}}
+/* ===== cloud save ===== */
+.famcode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 2px}
+.famcode .fl{font-size:15px;font-weight:500}.famcode .fc{font-family:inherit;font-size:24px;font-weight:800;letter-spacing:.08em;color:#1f3519;background:#fffaf0;border-radius:12px;padding:6px 14px}
+.famcode .gbtn{min-height:40px;padding:0 16px;font-size:15px}
+.cloudbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.cloudbtns button{min-height:48px;padding:0 18px;font-size:17px}
+.famin{display:block;width:100%;box-sizing:border-box;font-size:24px;font-weight:700;letter-spacing:.08em;text-align:center;padding:12px;border-radius:14px;border:2px solid #cbb385;background:#fffaf0;color:#1f3519;margin:6px 0 4px;text-transform:uppercase}
+.famerr{min-height:1.4em;font-size:15px;color:#b4462f;margin:0 0 6px}
+.fpick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 12px}
+.fcard{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;background:#fffaf0;border:2px solid #e3d4ae;border-radius:14px;padding:10px 12px;font-size:15px;text-align:left}.fcard b{font-size:17px;color:#2f6d2b}
 </style>
 
 <div id="app">
@@ -1292,7 +1301,7 @@ function storedS(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");ret
 function adoptNewer(){if(!S)return false;const o=storedS();if(!o||(o.S.savedAt||0)<=(S.savedAt||0))return false;
   S=o.S;timeOffset=o.timeOffset||0;try{closeSheet();setScene();rebuildDecor();syncLeftovers();bubbleText="";render()}catch(e){}return true}
 function save(){if(!S)return;adoptNewer();S.savedAt=Date.now();saveLocal();queueRemote()}
-function queueRemote(){if(!dbRef)return;clearTimeout(dbTimer);dbTimer=setTimeout(writeRemote,2500)}
+function queueRemote(){try{cloudQueue()}catch(e){}if(!dbRef)return;clearTimeout(dbTimer);dbTimer=setTimeout(writeRemote,2500)}
 async function writeRemote(){
   if(!dbRef||!S)return;
   if(dbBusy){dbAgain=true;return}
@@ -2075,6 +2084,7 @@ function openSettings(){
   let h='<div class="split"><div style="display:flex;flex-direction:column;gap:14px">';
   if(S&&(S.phase==="egg"||S.phase==="tank"))h+="<h4>"+Z("水缸設備")+"</h4>"+eqRows(S.setup);
   h+='</div><div style="display:flex;flex-direction:column;gap:14px"><h4>'+Z("注音")+'</h4><div class="zh-ok"><button class="ybtn" id="zytg" style="min-height:52px;font-size:20px">'+(zyOn?Z("注音：開"):"注音：關")+"</button></div>";
+  h+=cloudSettingsHTML();
   if(S&&S.graduated)h+="<h4>"+Z("畢業帽")+'</h4><div class="zh-ok"><button class="ybtn" id="captg" style="min-height:52px;font-size:20px">'+Z(S.capOn!==false?"畢業帽：戴著":"畢業帽：收起來")+"</button></div>";
   if(S&&(S.phase==="egg"||S.phase==="tank"))h+="<h4>"+Z("現在的設備")+'</h4><ul class="eqlist">'+eqDesc(S.setup)+"</ul>";
   h+="<h4>"+Z("聲音")+'<span class="h4note">（'+Z("右上角的喇叭可以一鍵開關聲音。")+'）</span></h4><div class="vols">'+[["music","音樂"],["amb","環境音"],["sfx","音效"]].map(([k,n])=>'<label class="vol"><span>'+Z(n)+'</span><input type="range" id="vol-'+k+'" min="0" max="100" value="'+Math.round(SND.vol[k]*100)+'"></label>').join("")+'</div>';
@@ -2087,6 +2097,7 @@ function openSettings(){
   h+='<p class="note en" id="ver" style="opacity:.6">v3.0</p><div id="dev" hidden><h4>搬家碼</h4><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input id="mvcode" class="voice" style="flex:1;min-width:200px" placeholder="名字-品種-女-好日子-星星-天數"><button class="gbtn" id="mvgo">搬家</button></div><p class="note" id="mvnote" style="margin-top:0">現在這隻會先備份起來。</p><h4>家長測試：快轉時間</h4><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="gbtn" data-ff="1">+1 小時</button><button class="gbtn" data-ff="6">+6 小時</button><button class="gbtn" data-ff="24">+1 天</button></div></div></div></div>';
   const v=openScreen("設定",h);
   v.classList.add("nozy");v.classList.add("setv");
+  cloudSettingsBind(v);
   {const c=v.querySelector("#captg");if(c)c.onclick=()=>{S.capOn=S.capOn===false;save();render();openSettings()}}
   v.querySelector("#zytg").onclick=()=>{zyOn=!zyOn;try{localStorage.setItem("turtle-zy",zyOn?"1":"0")}catch(e){}render();openSettings()};
   v.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const [g,o]=b.dataset.id.split(":");if(!eqTap(g,o))return;S.setup[g]=o;if(g==="lamp"&&o==="none")S.lampOn=false;rebuildDecor();save();render();openSettings()});
@@ -4992,6 +5003,126 @@ function gradExtras(){
     {id:"gd_balloon",kind:"deco",name:"彩虹熱氣球",days:0,price:10,isNew:1,grad:1,d:"載著一隻小烏龜的彩虹熱氣球，會在水裡慢慢飄來飄去。"});
 }
 gradExtras();
+
+/* ================= Cloud save (Firebase): one secret family code = one shared turtle ================= */
+var FB_CFG={apiKey:"AIzaSyA_c5d3KM4cNnVPlCqDQ5I25zR29nS7mKY",authDomain:"turtle-diary-e3e97.firebaseapp.com",projectId:"turtle-diary-e3e97",storageBucket:"turtle-diary-e3e97.firebasestorage.app",messagingSenderId:"900395734705",appId:"1:900395734705:web:7fd388dfb2c08b5ac8b490"};
+var FB_V="10.14.1",FAM_KEY="turtle-family",FAM_ABC="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+var cloud={st:"off",at:0,err:"",ref:null,unsub:null,ready:null,touch:0,remoteAct:0,pending:null,lastW:0,wTimer:null,busy:false};
+function cloudBeta(){try{if(/[?&]cloud=1/.test(location.search))localStorage.setItem("turtle-cloud-beta","1");return localStorage.getItem("turtle-cloud-beta")==="1"||!!localStorage.getItem(FAM_KEY)}catch(e){return false}}
+function cloudFam(){try{return localStorage.getItem(FAM_KEY)||""}catch(e){return""}}
+function cloudDev(){try{let d=localStorage.getItem("turtle-dev");if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem("turtle-dev",d)}return d}catch(e){return"dev"}}
+function famFmt(c){return(c||"").replace(/(.{4})(?=.)/g,"$1-")}
+function famNorm(s){s=String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"");return s.length===12&&[...s].every(c=>FAM_ABC.includes(c))?s:""}
+function famNew(){const a=new Uint32Array(12);crypto.getRandomValues(a);return[...a].map(x=>FAM_ABC[x%FAM_ABC.length]).join("")}
+function cloudLoad(){
+  if(cloud.ready)return cloud.ready;
+  const js=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>no(new Error("sdk"));document.head.appendChild(e)});
+  const b="https://www.gstatic.com/firebasejs/"+FB_V+"/";
+  cloud.ready=(window.firebase&&firebase.firestore?Promise.resolve():js(b+"firebase-app-compat.js").then(()=>Promise.all([js(b+"firebase-auth-compat.js"),js(b+"firebase-firestore-compat.js")]))).then(async()=>{
+    if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+    const auth=firebase.auth();
+    if(!auth.currentUser)await new Promise(r=>{const u=auth.onAuthStateChanged(x=>{u();r(x)})});
+    if(!auth.currentUser)await auth.signInAnonymously();
+    return firebase.firestore()});
+  cloud.ready.catch(()=>{cloud.ready=null});
+  return cloud.ready}
+function cloudPayload(){return{state:JSON.stringify(S),timeOffset:timeOffset||0,savedAt:S.savedAt||Date.now(),actAt:S.actAt||0,by:cloudDev(),v:1}}
+function cloudBackup(){try{localStorage.setItem(KEY+"-bak",JSON.stringify({S,timeOffset,at:Date.now()}))}catch(e){}}
+function cloudStatus(st,err){cloud.st=st;if(err!=null)cloud.err=err;if(st==="ok")cloud.at=Date.now();const el=document.getElementById("cloudst");if(el)el.innerHTML=cloudStText()}
+function cloudStText(){const t=cloud.at?new Date(cloud.at):null,hm=t?(t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")):"";
+  return cloud.st==="ok"?"✅ "+Z("已同步")+(hm?' <span class="en">'+hm+"</span>":""):cloud.st==="busy"?"⏳ "+Z("同步中…"):cloud.st==="err"?"⚠️ "+Z("連不上雲端，先存在這台裝置上，等一下會再試"):""}
+/* human actions decide which copy wins: ticking alone never overwrites another device's care */
+function cloudTouch(){cloud.touch=Date.now()}
+["pointerdown","keydown"].forEach(t=>document.addEventListener(t,cloudTouch,{capture:true,passive:true}));
+function cloudQueue(){
+  if(!cloud.ref||!S)return;
+  if(cloud.touch>(S.actAt||0))S.actAt=cloud.touch;
+  if(cloud.remoteAct>(S.actAt||0))return; // another device has newer care: we will adopt it, never overwrite it
+  if(cloud.wTimer)return;
+  const soon=(S.actAt||0)>cloud.lastW,wait=soon?3000:Math.max(3000,5*60e3-(Date.now()-cloud.lastW));
+  cloud.wTimer=setTimeout(()=>{cloud.wTimer=null;cloudWrite()},wait)}
+async function cloudWrite(){
+  if(!cloud.ref||!S||cloud.busy)return;
+  if(cloud.remoteAct>(S.actAt||0))return;
+  cloud.busy=true;cloudStatus("busy");
+  try{await cloud.ref.set(cloudPayload(),{merge:true});cloud.lastW=Date.now();cloudStatus("ok","")}
+  catch(e){cloudStatus("err",String(e&&e.code||e))}
+  cloud.busy=false}
+function cloudAdopt(d){
+  let s2;try{s2=JSON.parse(d.state)}catch(e){return}
+  if(!s2||!s2.phase)return;
+  if(document.getElementById("veil")){cloud.pending=d;return}
+  cloud.pending=null;
+  S=s2;timeOffset=d.timeOffset||0;S.actAt=d.actAt||S.actAt||0;saveLocal();
+  try{advance(S,nowMs());setScene();rebuildDecor();syncLeftovers();bubbleText="";render()}catch(e){}
+  cloudStatus("ok")}
+setInterval(()=>{if(cloud.pending&&!document.getElementById("veil"))cloudAdopt(cloud.pending)},3000);
+function cloudListen(){
+  if(cloud.unsub)cloud.unsub();
+  cloud.unsub=cloud.ref.onSnapshot(doc=>{
+    const d=doc.data();if(!d||doc.metadata.hasPendingWrites)return;
+    cloud.remoteAct=d.actAt||0;cloudStatus("ok");
+    if(d.by!==cloudDev()&&(d.actAt||0)>(S&&S.actAt||0))cloudAdopt(d)},
+    e=>cloudStatus("err",String(e&&e.code||e)))}
+async function cloudStart(){
+  const fam=cloudFam();if(!fam)return;
+  cloudStatus("busy");
+  try{
+    const db=await cloudLoad();cloud.ref=db.collection("families").doc(fam);
+    const doc=await cloud.ref.get();
+    if(!doc.exists){cloudStatus("err","not-found");return}
+    const d=doc.data();cloud.remoteAct=d.actAt||0;
+    if(S&&(d.actAt||0)>(S.actAt||0)&&d.by!==cloudDev())cloudAdopt(d);else{cloudStatus("ok");cloudQueue()}
+    cloudListen();
+  }catch(e){cloudStatus("err",String(e&&e.code||e))}}
+async function cloudCreate(){
+  if(!S)return;
+  cloudStatus("busy");
+  try{
+    const db=await cloudLoad(),fam=famNew();
+    S.actAt=Math.max(S.actAt||0,Date.now());
+    await db.collection("families").doc(fam).set(Object.assign(cloudPayload(),{created:Date.now()}));
+    localStorage.setItem(FAM_KEY,fam);cloud.lastW=Date.now();
+    cloud.ref=db.collection("families").doc(fam);cloud.remoteAct=S.actAt;cloudListen();cloudStatus("ok","");gc("cloud-create");
+    return fam}
+  catch(e){cloudStatus("err",String(e&&e.code||e));return null}}
+function cloudStop(){if(cloud.unsub)cloud.unsub();cloud.unsub=null;cloud.ref=null;cloud.remoteAct=0;try{localStorage.removeItem(FAM_KEY)}catch(e){}cloudStatus("off","")}
+function cloudCard(s,lab){if(!s)return"";const sp=SPECIES[s.species]||{name:""};
+  return'<div class="fcard"><b>'+Z(lab)+"</b><span>"+Z(s.phase==="egg"?"還是一顆蛋":(s.name||"")+"・"+sp.name)+"</span><span>"+Z("好日子 "+(s.goodDays||0)+" 天・星星 "+(s.stars||0)+" 顆")+"</span></div>"}
+async function cloudJoin(code){
+  const fam=famNorm(code),msg=document.getElementById("famerr");
+  if(!fam){if(msg)msg.textContent="家庭碼是 12 個英文和數字，例如 ABCD-2345-WXYZ";return}
+  if(msg)msg.textContent="連線中…";
+  try{
+    const db=await cloudLoad(),ref=db.collection("families").doc(fam),doc=await ref.get();
+    if(!doc.exists){if(msg)msg.textContent="找不到這個家庭碼，請再確認一次";return}
+    const d=doc.data();let R=null;try{R=JSON.parse(d.state)}catch(e){}
+    const go=useCloud=>{cloudBackup();localStorage.setItem(FAM_KEY,fam);cloud.ref=ref;
+      if(useCloud){cloud.remoteAct=d.actAt||0;closeSheet();cloudAdopt(d)}else{S.actAt=Date.now();cloud.remoteAct=0;closeSheet();cloudWrite()}
+      cloudListen();gc("cloud-join");setTimeout(()=>{try{openSettings()}catch(e){}},300)};
+    const same=R&&S&&R.created&&R.created===S.created;
+    const fresh=!S||S.phase==="egg"||(!S.goodDays&&!(S.stars>3));
+    if(same||fresh){go(true);return}
+    const v=openDialog("<h3>"+Z("要用哪一隻烏龜？")+"</h3><p>"+Z("這台裝置和雲端各有一隻烏龜。選好之後，兩台會一起照顧同一隻。沒選到的那隻會先備份在這台裝置上。")+'</p><div class="fpick">'+cloudCard(R,"雲端的")+cloudCard(S,"這台的")+'</div><div class="qbtns"><button class="ybtn" id="fuseC">'+Z("用雲端的")+'</button><button class="gbtn" id="fuseL">'+Z("用這台的")+"</button></div>");
+    v.querySelector("#fuseC").onclick=()=>go(true);v.querySelector("#fuseL").onclick=()=>go(false);
+  }catch(e){if(msg)msg.textContent="連不上雲端，請確認網路後再試一次（"+String(e&&e.code||e)+"）"}}
+function cloudSettingsHTML(){
+  if(!cloudBeta())return"";
+  const fam=cloudFam();let h="<h4>"+Z("雲端存檔")+"</h4>";
+  if(!fam)return h+'<p class="note">'+Z("把"+(S&&S.name||"烏龜")+"存到雲端，iPad 和手機就能一起照顧同一隻烏龜。")+'</p><div class="cloudbtns"><button class="ybtn" id="cloudnew">'+Z("開啟雲端存檔")+'</button><button class="gbtn" id="cloudjoin">'+Z("輸入家庭碼")+"</button></div>";
+  return h+'<div class="famcode"><span class="fl">家庭碼</span><code class="fc en">'+famFmt(fam)+'</code><button class="gbtn" id="famcopy">複製</button></div><p class="note">'+Z("在另一台裝置打開設定，按「輸入家庭碼」，輸入這組碼就能一起照顧。家庭碼像密碼一樣，只給家人。")+'</p><p class="note" id="cloudst">'+cloudStText()+'</p><div class="cloudbtns"><button class="gbtn" id="cloudoff">'+Z("這台不再同步")+"</button></div>"}
+function cloudSettingsBind(v){
+  const q=s=>v.querySelector(s);
+  if(q("#cloudnew"))q("#cloudnew").onclick=async()=>{q("#cloudnew").disabled=true;q("#cloudnew").textContent="連線中…";const f=await cloudCreate();if(!f){q("#cloudnew").disabled=false;q("#cloudnew").textContent="連不上雲端，再試一次";return}openSettings()};
+  if(q("#cloudjoin"))q("#cloudjoin").onclick=()=>{
+    const d=openDialog("<h3>"+Z("輸入家庭碼")+"</h3><p>"+Z("在已經開啟雲端存檔的裝置，打開設定就能看到家庭碼。")+'</p><input id="famin" class="famin" placeholder="ABCD-2345-WXYZ" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16"><p class="famerr" id="famerr"></p><div class="qbtns"><button class="ybtn" id="famgo">'+Z("連線")+'</button><button class="gbtn" data-close>'+Z("取消")+"</button></div>");
+    const inp=d.querySelector("#famin");inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")cloudJoin(inp.value)});setTimeout(()=>inp.focus(),100);
+    d.querySelector("#famgo").onclick=()=>cloudJoin(inp.value)};
+  if(q("#famcopy"))q("#famcopy").onclick=()=>{try{navigator.clipboard.writeText(famFmt(cloudFam()));q("#famcopy").textContent="已複製"}catch(e){}};
+  if(q("#cloudoff"))q("#cloudoff").onclick=()=>{const d=openDialog("<h3>"+Z("這台不再同步？")+"</h3><p>"+Z("烏龜會留在這台裝置上，雲端和其他裝置的不會被刪掉。之後輸入家庭碼就能再連回來。")+'</p><div class="qbtns"><button class="ybtn" id="offok">'+Z("不再同步")+'</button><button class="gbtn" data-close>'+Z("取消")+"</button></div>");d.querySelector("#offok").onclick=()=>{cloudStop();closeSheet();openSettings()}};
+}
+document.addEventListener("visibilitychange",()=>{if(!cloud.ref||!S)return;if(document.visibilityState==="hidden"){if(cloud.touch>(S.actAt||0))S.actAt=cloud.touch;if((S.actAt||0)>cloud.lastW)cloudWrite()}else{cloud.ref.get().then(doc=>{const d=doc.data();if(d&&d.by!==cloudDev()&&(d.actAt||0)>(S.actAt||0)){cloud.remoteAct=d.actAt;cloudAdopt(d)}}).catch(()=>{})}});
+window.addEventListener("load",()=>setTimeout(()=>{if(cloudFam()&&S)cloudStart()},1200));
 
 /* ================= Main loop ================= */
 function tick(force){
