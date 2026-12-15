@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>小龜成長日記・管理</title>
+<style>
+body{font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#f6f1e3;color:#2b3a26;margin:0;padding:20px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:8px 0 0}
+button{font:inherit;font-weight:700;border-radius:10px;border:2px solid #2f6d2b;background:#fff;color:#2f6d2b;padding:6px 14px;cursor:pointer}
+button.red{border-color:#c0392b;color:#c0392b}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.card img{width:240px;border-radius:8px;border:1px solid #ddd}
+.meta{font-size:13px;color:#6b6b6b}.txt{font-size:17px;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#st{font-size:14px;color:#6b6b6b}
+</style></head><body><main>
+<h1>小龜成長日記・檢舉管理</h1>
+<div id="st">載入中…</div>
+<div class="row"><button id="login">用 Google 登入</button><button id="logout" hidden>登出</button><button id="reload" hidden>重新整理</button></div>
+<h2>檢舉</h2><div id="reports"></div>
+<h2>已停用的玩家</h2><div id="banned"></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyA_c5d3KM4cNnVPlCqDQ5I25zR29nS7mKY",authDomain:"turtle-diary-e3e97.firebaseapp.com",projectId:"turtle-diary-e3e97",storageBucket:"turtle-diary-e3e97.firebasestorage.app",messagingSenderId:"900395734705",appId:"1:900395734705:web:7fd388dfb2c08b5ac8b490"});
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const when=t=>t?new Date(t).toLocaleString("zh-TW"):"";
+$("login").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>$("st").textContent="登入失敗："+e.message);
+$("logout").onclick=()=>auth.signOut();
+$("reload").onclick=load;
+auth.onAuthStateChanged(u=>{const g=u&&!u.isAnonymous;$("login").hidden=!!g;$("logout").hidden=!g;$("reload").hidden=!g;
+  $("st").textContent=g?"已登入："+u.email:"請先登入（只有管理員帳號能看）";if(g)load();else{$("reports").innerHTML="";$("banned").innerHTML=""}});
+async function load(){
+  $("st").textContent="讀取中…";
+  try{
+    const [rq,bq]=await Promise.all([db.collection("reports").get(),db.collection("banned").get()]);
+    const R=rq.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at),B=new Set(bq.docs.map(d=>d.id));
+    $("reports").innerHTML=R.length?R.map(r=>'<div class="card">'+(r.img&&r.img.indexOf("data:image/jpeg;base64,")===0?'<img src="'+r.img+'">':"")+'<div style="flex:1;min-width:220px"><div class="txt">'+esc(r.text||"（只有畫作）")+'</div><div class="meta">傳送者暱稱：'+esc(r.nick)+'<br>傳送者 ID：'+esc(r.target)+'<br>檢舉者 ID：'+esc(r.by)+'<br>時間：'+when(r.at)+(B.has(r.target)?'<br><b style="color:#c0392b">已停用</b>':"")+'</div><div class="row">'+(B.has(r.target)?"":'<button class="red" data-ban="'+esc(r.target)+'">停用這個玩家</button>')+'<button data-del="'+r.id+'">刪除這筆檢舉</button></div></div></div>').join(""):'<p>目前沒有檢舉。</p>';
+    $("banned").innerHTML=B.size?[...B].map(id=>'<div class="card"><div style="flex:1">'+esc(id)+'</div><button data-unban="'+esc(id)+'">解除停用</button></div>').join(""):"<p>沒有。</p>";
+    document.querySelectorAll("[data-ban]").forEach(b=>b.onclick=async()=>{if(!confirm("停用之後，這個玩家不能再加好友、送禮物、留言，也不能更新自己的資料。確定？"))return;
+      await db.collection("banned").doc(b.dataset.ban).set({at:Date.now()});try{await db.collection("players").doc(b.dataset.ban).delete()}catch(e){}load()});
+    document.querySelectorAll("[data-unban]").forEach(b=>b.onclick=async()=>{await db.collection("banned").doc(b.dataset.unban).delete();load()});
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{await db.collection("reports").doc(b.dataset.del).delete();load()});
+    $("st").textContent="已登入："+auth.currentUser.email+"・"+R.length+" 筆檢舉";
+  }catch(e){$("st").textContent="讀取失敗（這個帳號可能不是管理員）："+(e.code||e.message)}}
+</script></body></html>
