@@ -2089,7 +2089,7 @@ function openShop(sel){
   S.shopSeen=S.shopSeen||{};let ch=0;shown.forEach(x=>{if(x.isNew&&!x.owned&&!x.lock&&!S.shopSeen[x.id]){S.shopSeen[x.id]=1;ch=1}});if(ch)save();
   const tabs='<div class="shtabs">'+SHOP_CATS.filter(([k])=>k==="xmas"?items.some(x=>x.xmas):k==="grad"?items.some(x=>x.grad):true).map(([k,n])=>{const L=k==="all"?items:items.filter(x=>shopCatOf(x)===k),nw=L.some(x=>x.isNew&&!x.owned&&!x.lock&&!seen[x.id]);return'<button class="shtab'+(k===shopCat?" on":"")+'" onclick="shopTab(\''+k+'\')">'+Z(n)+(nw?'<i class="nwdot"></i>':"")+"</button>"}).join("")+"</div>";
   if(!shopSel||!shown.some(x=>x.id===shopSel))shopSel=(shown.find(x=>!x.owned&&!x.lock)||shown[0]).id;
-  picker({title:"星星商店",items:shown,sel:shopSel,prCls:"nozy",cls:"shop",ctaLeft:1,opt:{extraL:'<span class="shtools"><span class="shcnt nozy"><span class="shl">'+Z("水缸裝飾數量：")+'</span><span class="shs">'+Z("裝飾 ")+"</span>"+Z(floorPlaced().length+" / "+DECO_MAX+" 個")+'</span><button class="arrtop" onclick="'+(floorPlaced().length?"enterArrange()":"arrNeed()")+'">'+ICON.more+"<span>"+Z("布置水缸")+"</span></button></span>"},
+  picker({title:"星星商店",items:shown,sel:shopSel,prCls:"nozy",cls:"shop",ctaLeft:1,opt:{extraL:'<span class="shtools"><span class="shcnt nozy"><span class="shl">'+Z("水缸裝飾數量：")+'</span><span class="shs">'+Z("裝飾 ")+"</span>"+Z(floorPlaced().length+" / "+DECO_MAX+" 個")+'</span><button class="arrtop" onclick="'+(floorPlaced().length||floatPlaced().length?"enterArrange()":"arrNeed()")+'">'+ICON.more+"<span>"+Z("布置水缸")+"</span></button></span>"},
     preview:it=>'<div class="meta">'+(it.xmas?'<span class="tagp price">'+Z("聖誕限定")+"</span>":it.grad?'<span class="tagp price">'+Z("畢業限定")+"</span>":it.isNew?'<span class="tagp price">'+Z("新寶物")+"</span>":"")+'<span class="tagp">'+Z(it.roomDeco?"房間裝飾":KIND_TXT[it.kind])+"</span>"+(it.owned?'<span class="tagp">'+Z("已經有了")+"</span>":'<span class="tagp price">★ '+it.price+"</span>")+"</div><p>"+Z(it.d)+"</p>"+(it.lock?'<p class="note">'+Z("再 "+(it.days-g)+" 個好日子就可以換。")+"</p>":""),
     head:tabs,
     action:it=>{
@@ -3991,7 +3991,7 @@ function buildDeco2(){
   roomDecoG.clear();
   for(const id in NEWM){if(!S.deco[id]||(!XMAS&&id.startsWith("xm_")))continue;const d=NEWM[id],o=newModel(id);if(!o)continue;
     if(d.room){const m=o.clone(true);m.position.set(d.room[0],d.room[1],d.room[2]);m.rotation.y=d.ry||0;m.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}});if(id==="xm_ornament")m.userData.sway=1;roomDecoG.add(m);continue}
-    const p=d.float||d.fixed?d.p:at(id);if(!p)continue;const m=o.clone(true);const y=d.y||.2;m.position.set(p[0],y,p[1]);m.rotation.y=(d.ry||0)+dRot(id);m.userData.decoId=id;if(d.sway)m.userData.sway=Math.random()*6;if(d.float)m.userData.float={y0:y,ph:Math.random()*6,ry:d.ry||0};decoG.add(m)}
+    const p=d.float?((S.floatPos||{})[id]||d.p):d.fixed?d.p:at(id);if(!p)continue;const m=o.clone(true);const y=d.y||.2;m.position.set(p[0],y,p[1]);m.rotation.y=(d.ry||0)+dRot(id);m.userData.decoId=id;if(d.sway)m.userData.sway=Math.random()*6;if(d.float)m.userData.float={y0:y,ph:Math.random()*6,ry:d.ry||0};decoG.add(m)}
   const put=(id,y,s,ry)=>{const p=at(id);if(!S.deco[id]||!p)return;const m=itemModel2(id);m.position.set(p[0],y,p[1]);m.scale.setScalar(s);m.rotation.y=(ry||0)+dRot(id);m.userData.decoId=id;m.traverse(o=>{if(o.isMesh)o.castShadow=true});decoG.add(m)};
   for(const [id,ry] of [["vallis",0],["pondweed",.4],["javafern",.6],["lotus",-.3],["carpet",0]]){const p=at(id);if(S.deco[id]&&p){const m=propInstance(id);m.position.set(p[0],.2,p[1]);m.rotation.y=ry+dRot(id);m.userData.decoId=id;m.userData.sway=Math.random()*6;decoG.add(m)}}
   put("coral",.18,1.1,.3);
@@ -4291,11 +4291,14 @@ function saverCam(now){
 let arrange=false,arrSel=null,arrHid=null;const markG=new THREE.Group();markG.visible=false;tankG.add(markG);
 const markGeo=new THREE.CircleGeometry(.36,32),ringGeo=new THREE.RingGeometry(.3,.38,40);
 function arrMsg(t){const el=$("arrTxt");if(el)el.innerHTML=Z(t)}
+function isFloatDeco(id){const d=typeof NEWM!=="undefined"&&NEWM[id];return!!(d&&d.float&&!d.room&&S&&S.deco[id]&&(XMAS||!id.startsWith("xm_")))}
+function floatPlaced(){return S&&typeof NEWM!=="undefined"?Object.keys(NEWM).filter(isFloatDeco):[]}
+function floatAt(id){const d=NEWM[id];return(S.floatPos||{})[id]||d.p}
 function slotOwner(si){const L=decoLayout();for(const id in L)if(L[id]===si)return id;return null}
 function buildMarks(){
   markG.clear();if(!arrange)return;const L=decoLayout();
   SLOTS.forEach((sl,si)=>{
-    const own=slotOwner(si),fitsSel=!arrSel||sl[3]>=FLOORD[arrSel][1];
+    const own=slotOwner(si),fitsSel=!arrSel||isFloatDeco(arrSel)||sl[3]>=FLOORD[arrSel][1];
     if(arrSel&&!fitsSel&&own!==arrSel)return;
     const isSel=own&&own===arrSel;
     const col=isSel?0xffc93c:own?0xffffff:0xb8f5a0;
@@ -4304,9 +4307,10 @@ function buildMarks(){
     const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:isSel?0xffb000:own?0xffffff:0x5fd14a,transparent:true,opacity:.95,depthWrite:false}));
     ring.rotation.x=-Math.PI/2;ring.position.set(sl[0],.24,sl[1]);ring.userData.si=si;ring.renderOrder=4;markG.add(ring);
   });
+  if(arrSel&&isFloatDeco(arrSel)){const p=floatAt(arrSel),r=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffb000,transparent:true,opacity:.95,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.set(p[0],.25,p[1]);r.scale.setScalar(1.25);r.renderOrder=5;markG.add(r)}
 }
-function arrRefresh(){buildDeco();buildMarks();$("arrRot").disabled=!arrSel;
-  arrSel?arrMsg("再點一個綠色圓圈，把它搬過去；點別的裝飾可以交換位置。"):arrMsg(floorPlaced().length?"點一個想移動的裝飾。"+S.name+"先去旁邊等一下喔。":"水缸裡還沒有可以移動的裝飾喔。")}
+function arrRefresh(){buildDeco();buildMarks();$("arrRot").disabled=!arrSel;if(arrSel&&isFloatDeco(arrSel)){arrMsg("再點一個圓圈，它就會飄過去。");return}
+  arrSel?arrMsg("再點一個綠色圓圈，把它搬過去；點別的裝飾可以交換位置。"):arrMsg(floorPlaced().length||floatPlaced().length?"點一個想移動的裝飾。"+S.name+"先去旁邊等一下喔。":"水缸裡還沒有可以移動的裝飾喔。")}
 function enterArrange(){
   if(!S||S.phase!=="tank")return;
   try{closeSheet()}catch(e){}try{hidePop()}catch(e){}
@@ -4325,7 +4329,7 @@ function arrPick(e){
   ray.setFromCamera(ndc(e.clientX,e.clientY),camera);
   const hits=ray.intersectObjects([markG,decoG],true);
   for(const h of hits){let o=h.object;
-    while(o&&o!==decoG&&o!==markG){if(o.userData.si!=null)return{si:o.userData.si};if(o.userData.decoId&&FLOORD[o.userData.decoId])return{id:o.userData.decoId};o=o.parent}}
+    while(o&&o!==decoG&&o!==markG){if(o.userData.si!=null)return{si:o.userData.si};if(o.userData.decoId&&(FLOORD[o.userData.decoId]||isFloatDeco(o.userData.decoId)))return{id:o.userData.decoId};o=o.parent}}
   return null;
 }
 function arrMove(id,si){
@@ -4337,6 +4341,12 @@ function arrMove(id,si){
 }
 function arrangeTap(e){
   const h=arrPick(e);
+  if(h&&h.id&&isFloatDeco(h.id)&&arrSel!==h.id&&!(arrSel&&isFloatDeco(arrSel)&&false)){arrSel=h.id;sfx("click");arrRefresh();arrMsg("再點一個圓圈，"+((SHOP.find(x=>x.id===h.id)||{}).name||"它")+"就會飄過去。");return}
+  if(arrSel&&isFloatDeco(arrSel)&&h){
+    if(h.id===arrSel){arrSel=null;arrRefresh();return}
+    let si=h.si;if(si==null&&h.id)si=decoLayout()[h.id];
+    if(si!=null&&SLOTS[si]){S.floatPos=S.floatPos||{};S.floatPos[arrSel]=[SLOTS[si][0],SLOTS[si][1]];arrSel=null;sfx("pop");save();arrRefresh();arrMsg("搬好了！還可以再點別的裝飾。")}
+    return}
   if(!h){if(arrSel){arrSel=null;arrRefresh()}return}
   if(h.id){
     if(!arrSel||arrSel===h.id){arrSel=arrSel===h.id?null:h.id;sfx("click");arrRefresh();return}

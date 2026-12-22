@@ -6,6 +6,7 @@
 ## 2026-12-21　主題：冬天暖呼呼（冬至）
 - beta 基於 index.html commit：`e83eba3`
 - 狀態：beta 待確認（尚未上線）
+- 2026-12-23：index.html 和 beta.html 都加上「漂浮裝飾可以在布置水缸裡搬位置」（weekly/fix-2026-12-23-float-move.py）。已確認 weekly/2026-12-21.py 套用到新的 index.html 結果和 beta.html 相同，上線時可直接把 beta.html 複製成 index.html。
 - 這週也建立了「壁紙商品」機制：kind:"wallpaper"、WALLPAPERS 表（放在 ROOM_THEMES 前面）、S.wallpaper、roomTex 新花樣 pat:"snow"、applyRoomTheme 套用壁紙（聖誕期間也一樣；有壁紙時不載入 img/wall_*.jpg）、商店新增「房間」分頁（壁紙＋房間裝飾），buy()/frEquip/isUsing/shopCatOf 都支援，wpThumb() 用 canvas 畫縮圖。
 - 每週食物機制：WK_FOODG（食物 3D 外觀）、WK_FEED（加進餵食清單），itemModel() 會先查 WK_FOODG。
 
