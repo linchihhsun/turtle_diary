@@ -18,3 +18,17 @@
 | wk1221_pumpkin | 南瓜 | 食物 food（點心 treat，full 8 / mood 7） | 3 | 2 | 餵食時掉下橘色南瓜塊 |
 
 公告：news-weekly-2026-12-21
+
+## 2026-12-28　主題：新年快樂（跨年）
+- beta 基於 index.html commit：`0ed63f9`
+- 狀態：beta 待 Andrew 確認（尚未上線）
+- 修改腳本：weekly/2026-12-28.py（沿用上週的 wkB()、WALLPAPERS 機制）。新增 WK_ITEMG（每週生物的縮圖模型，itemModel() 會查）；buildBuddies/tickBuddies 新增 k:"wksh"（海馬直立慢慢游、背鰭會搧）；roomTex 新花樣 pat:"confetti"；月曆的日期每 30 秒檢查一次，換日就重畫。
+
+| id | 名稱 | 種類 | 價格 | 好日子 | 位置／備註 |
+|---|---|---|---|---|---|
+| wk1228_seahorse | 小海馬 | 生物 buddy（2 隻：粉紅、黃色） | 16 | 4 | 在水裡直立慢慢游，會避開烏龜 |
+| wk1228_jar | 許願星星瓶 | 水缸裝飾 deco（FLOORD 前排，高 .62） | 7 | 2 | 水缸底部，自動排位 |
+| wk1228_calendar | 新年小月曆 | 房間裝飾 deco + roomDeco | 8 | 2 | room:[9.15, 3.3, WALLZ+.05]（床上方證書／花圈的右邊，高 1.6），顯示台灣時間今天的年、月、日、星期 |
+| wk1228_confetti | 彩色紙花壁紙 | 壁紙 wallpaper | 16 | 3 | 奶油色底＋彩色紙花、小星星，可換回原本的牆 |
+
+公告：news-weekly-2026-12-28
