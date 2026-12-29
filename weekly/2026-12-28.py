@@ -53,8 +53,12 @@ rep('''  buddies.forEach((b,i)=>{
     '''  buddies.forEach((b,i)=>{
     if(b.k==="wksh"){b.ph+=dt*b.sp;
       const x=b.c.x+Math.sin(b.ph+b.off)*b.r*1.4,z=b.c.z+Math.sin(b.ph*.63+b.off)*.45,y=b.c.y+Math.sin(tt*.6+b.off)*.18;
-      let dx=x-tur.pos.x,dz=z-tur.pos.z,dy=y-tur.pos.y,d=Math.hypot(dx,dy,dz),push=d<.9?(.9-d):0;
-      const px=clamp(x+dx*push,-2.6,1.1),py=clamp(y+dy*push,.62,WY-.4),pz=clamp(z+dz*push,-1,1);
+      /* keep a clear ring around the turtle: take the nearest free spot inside the glass, and glide there */
+      const R=1.3,cx=b.m.position.x,cz=b.m.position.z;let gx=clamp(x,-2.6,1.1),gz=clamp(z,-1,1),best=1e9;
+      if(Math.hypot(gx-tur.pos.x,gz-tur.pos.z)<R){const ox=gx,oz=gz;for(let k=0;k<24;k++){const an=k/24*Math.PI*2,qx=tur.pos.x+Math.sin(an)*R,qz=tur.pos.z+Math.cos(an)*R;if(qx<-2.6||qx>1.1||qz<-1||qz>1)continue;const c=Math.hypot(qx-ox,qz-oz)+Math.hypot(qx-cx,qz-cz)*.8;if(c<best){best=c;gx=qx;gz=qz}}}
+      if(!b.init){b.init=1;b.m.position.set(gx,y,gz)}
+      const near=Math.hypot(cx-tur.pos.x,cz-tur.pos.z)<R*.9,kk=Math.min(1,dt*(near?3.2:1.3)),py=clamp(y,.62,WY-.4);let px=b.m.position.x+(gx-b.m.position.x)*kk,pz=b.m.position.z+(gz-b.m.position.z)*kk;
+      {const ex=px-tur.pos.x,ez=pz-tur.pos.z,ed=Math.hypot(ex,ez)||.01;if(ed<.95){px=clamp(tur.pos.x+ex/ed*Math.min(.95,ed+dt*1.2),-2.7,1.2);pz=clamp(tur.pos.z+ez/ed*Math.min(.95,ed+dt*1.2),-1.05,1.05)}}
       const vx=px-b.m.position.x,vz=pz-b.m.position.z;b.m.position.set(px,py,pz);
       if(vx*vx+vz*vz>1e-8){let a=Math.atan2(vx,vz)-b.ry;a=Math.atan2(Math.sin(a),Math.cos(a));b.ry+=a*Math.min(1,dt*1.5)}
       b.m.rotation.set(Math.sin(tt*.6+b.off)*.07,b.ry,Math.sin(tt*.9+b.off)*.04);
@@ -148,7 +152,7 @@ function wkCalendar(){const g=new THREE.Group(),b=wkB();
 setInterval(()=>{try{const k=dateKey(nowMs());wkCalPages.forEach(p=>{if(p.key!==k)wkCalDraw(p)})}catch(e){}},30000);
 var WK_ITEMG={wk1228_seahorse:wkSeahorsePair};
 function wk1228(){
-  Object.assign(NEWM,{wk1228_jar:{h:.62,ry:.35,gen:wkWishJar},wk1228_calendar:{h:1.6,room:[9.15,3.3,WALLZ+.05],gen:wkCalendar}});
+  Object.assign(NEWM,{wk1228_jar:{h:.62,ry:.35,gen:wkWishJar},wk1228_calendar:{h:1.6,room:[8.05,3.3,WALLZ+.05],gen:wkCalendar}});
   Object.assign(FLOORD,{wk1228_jar:[0,.62]});
   const items=[
     {id:"wk1228_seahorse",kind:"buddy",name:"小海馬",days:4,price:16,isNew:1,d:"兩隻捲著尾巴的小海馬，站得直直的慢慢游，背上的小鰭一直搧呀搧。牠們是好朋友，不用照顧喔！"},
