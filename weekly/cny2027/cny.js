@@ -51,21 +51,6 @@ function cnyScroll(txt,w,h,horiz){const g=new THREE.Group(),n=txt.length,W=horiz
   const b=wkB(),L=(horiz?h:w)+.14;for(const s of[-1,1]){const p=horiz?[s*w/2,0,.01]:[0,s*h/2,.01],r=horiz?0:[0,0,Math.PI/2];b.add(new THREE.CylinderGeometry(.032,.032,L,14),0x7a3b22,p,r);for(const e of[-1,1])b.add(wkSph(.047,14,10),0xf2bb45,horiz?[s*w/2,e*L/2,.01]:[e*L/2,s*h/2,.01])}
   if(!horiz)for(const e of[-1,1])b.add(new THREE.CylinderGeometry(.008,.008,Math.hypot(w*.4,.3),6),0xc23a2c,[e*w*.2,h/2+.16,.01],[0,0,e*Math.atan2(w*.4,.3)]);
   g.add(b.mesh({roughness:.5}));return g}
-/* paper-cut window flower: a sheep inside a lacy red ring */
-function cnyCut(flip){const tx=cvTex(512,512,(x,w,h)=>{x.translate(256,256);if(flip)x.scale(-1,1);const R="#dd2f28";x.fillStyle=R;x.strokeStyle=R;
-    for(let i=0;i<24;i++){const a=i/24*6.283;x.beginPath();x.arc(Math.cos(a)*214,Math.sin(a)*214,31,0,7);x.fill()}x.beginPath();x.arc(0,0,216,0,7);x.fill();
-    x.globalCompositeOperation="destination-out";for(let i=0;i<24;i++){const a=i/24*6.283;x.beginPath();x.arc(Math.cos(a)*221,Math.sin(a)*221,12,0,7);x.fill()}for(let i=0;i<36;i++){const a=(i+.5)/36*6.283;x.save();x.rotate(a);x.beginPath();x.ellipse(188,0,10,5,0,0,7);x.fill();x.restore()}x.beginPath();x.arc(0,0,168,0,7);x.fill();
-    x.globalCompositeOperation="source-over";x.lineWidth=11;x.lineCap="round";
-    x.beginPath();x.moveTo(-160,108);x.quadraticCurveTo(0,66,160,108);x.lineTo(124,130);x.quadraticCurveTo(0,176,-124,130);x.closePath();x.fill();
-    for(const [a,b,r] of[[-62,6,44],[-26,-26,44],[20,-22,42],[44,14,40],[-60,42,38],[-14,46,44],[30,44,38],[-10,8,52]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
-    for(const l of[-56,-26,14,42])x.fillRect(l-8,60,16,58);
-    x.beginPath();x.ellipse(88,-34,33,42,.35,0,7);x.fill();x.beginPath();x.ellipse(52,-40,28,11,-.45,0,7);x.fill();
-    x.lineWidth=13;x.beginPath();for(let i=0;i<=40;i++){const t=i/40,a=-.6-t*5.6,r=38*(1-.62*t),px=70+Math.cos(a)*r-8,py=-72+Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-    for(const [a,b] of[[-112,-66],[-30,-118],[118,-104],[126,34]]){for(let k=0;k<5;k++){const q=k/5*6.283;x.beginPath();x.arc(a+Math.cos(q)*13,b+Math.sin(q)*13,10,0,7);x.fill()}}
-    x.globalCompositeOperation="destination-out";for(const [a,b] of[[-112,-66],[-30,-118],[118,-104],[126,34]]){x.beginPath();x.arc(a,b,6,0,7);x.fill()}
-    x.beginPath();x.arc(97,-42,6,0,7);x.fill();x.lineWidth=6;for(const [a,b,r] of[[-60,8,22],[-16,-8,24],[24,14,20],[-34,44,18]]){x.beginPath();x.arc(a,b,r,.4,5);x.stroke();x.beginPath();x.arc(a+3,b,r*.42,.4,5);x.stroke()}
-    for(let i=-2;i<3;i++){x.beginPath();x.ellipse(i*46,118+Math.abs(i)*-3,13,5,0,0,7);x.fill()}});
-  const m=new THREE.Mesh(new THREE.CircleGeometry(.62,48),new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.8,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=2;return m}
 /* lucky kumquat tree hung with red envelopes */
 function cnyTree(){const g=new THREE.Group(),b=wkB();let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const pot=latheG([[0,0],[.3,0],[.34,.03],[.46,.3],[.47,.44],[.42,.6],[.47,.63],[.47,.7],[.4,.7],[.39,.62],[0,.62]],44);b.add(pot,v=>v.y>.6?0xf2bb45:v.y>.27&&v.y<.31||v.y<.035?0xf2bb45:0xcf2f2a);
@@ -102,9 +87,7 @@ const cnySway=[],cnyFlock=[];
 function addCny(){const put=(o,x,y,z,s)=>{o.position.set(x,y,z);if(s)o.scale.setScalar(s);o.traverse(q=>{if(q.isMesh&&!q.material.transparent)q.castShadow=true});ROOM.add(o);return o};
   // lanterns hang from the ceiling line on both sides of the window (pivot at the top of the cord)
   [[-3.3,.4,1.05],[3.3,.4,1.05],[-7.9,.42,.9],[8.9,.42,.9]].forEach(([x,r,c],i)=>{const pv=new THREE.Group(),l=cnyLantern(r,{cord:c,ch:["福","春","羊","吉"][i]});l.position.y=-(r*.86+c);pv.add(l);put(pv,x,WIN.t+1.25,WALLZ+.95);cnySway.push([pv,i*1.7])});
-  put(cnyScroll("羊來福到家家樂",.66,3.5),-(WIN.r+.62),3.55,WALLZ+.8);put(cnyScroll("龜壽年豐歲歲安",.66,3.5),WIN.r+.62,3.55,WALLZ+.8);
   put(cnyScroll("三羊開泰",2.9,.62,true),0,WIN.t+.12,WALLZ+.42);
-  put(cnyCut(false),-2.35,4.75,WALLZ+.06);put(cnyCut(true),2.35,4.75,WALLZ+.06);
   const sh=put(cnySheep(),3.62,FLOORY,1.75,1.25);sh.rotation.y=-.35;
   if(plantSill){const m=cnySheep({lo:1});m.scale.setScalar(.85);m.position.set(1.0,0,.12);m.rotation.y=.5;m.traverse(q=>{if(q.isMesh)q.castShadow=true});plantSill.add(m)}
   cnyFireInit()}

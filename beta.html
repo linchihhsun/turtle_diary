@@ -2787,7 +2787,7 @@ for(const sx of [-1,1]){
  for(const sx of [-1,1]){const k=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),M(0xc9a46a,{metalness:.3,roughness:.4}));k.position.set(sx*(WIN.r-WIN.l+4.2)/2,WIN.t+.6,WALLZ+.6);ROOM.add(k)}}
 // fairy lights across the wall
 function xmasWindow(){const n=Date.now();return n>=Date.UTC(2026,10,13,11,0)&&n<Date.UTC(2026,11,29,4,0)}
-function cnyWindow(){const n=Date.now();return !xmasWindow()&&n>=Date.UTC(2026,11,29,4,0)&&n<Date.UTC(2027,1,20,16,0)} // until the end of the Lantern Festival, 2027-02-20 (Taiwan time)
+function cnyWindow(){const n=Date.now();return !xmasWindow()&&n>=Date.UTC(2027,0,31,16,0)&&n<Date.UTC(2027,1,20,16,0)} // 2027-02-01 00:00 until the end of the Lantern Festival, 2027-02-20 (Taiwan time)
 const XMAS_FORCED=(()=>{try{return/[?&](xmas|cny)=[01]/.test(location.href)}catch(e){return false}})();
 const XMAS=(()=>{try{const h=location.href;if(/[?&]xmas=0/.test(h))return false;if(/[?&]xmas=1/.test(h))return true}catch(e){}return xmasWindow()})();
 const CNY=(()=>{if(XMAS)return false;try{const h=location.href;if(/[?&]cny=0/.test(h))return false;if(/[?&]cny=1/.test(h))return true}catch(e){}return cnyWindow()})();
@@ -2796,9 +2796,9 @@ const CNY=(()=>{if(XMAS)return false;try{const h=location.href;if(/[?&]cny=0/.te
   try{if(document.getElementById("veil")||(typeof arrange!=="undefined"&&arrange))return;if(typeof S!=="undefined"&&S&&typeof save==="function")save()}catch(e){}
   setTimeout(()=>location.reload(),300)};
   setInterval(chk,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(chk,800)});void pend})(); // Taiwan time: 2026-11-13 19:00 → 2027-01-01 00:00
-const fairy=[];const fairyCols=XMAS?[0xffb45a,0xffa84a,0xffbe6a,0xffb45a,0xffa84a]:CNY?[0xff4a36,0xffc447,0xff4a36,0xff7a3c,0xffc447]:[0xffe08a,0xffb3c7,0xb8f0d2,0xffe08a,0xbfe1ff];
+const fairy=[];const fairyCols=XMAS?[0xffb45a,0xffa84a,0xffbe6a,0xffb45a,0xffa84a]:[0xffe08a,0xffb3c7,0xb8f0d2,0xffe08a,0xbfe1ff];
 {
-  const FN=XMAS||CNY?84:40,FX0=XMAS||CNY?-13.9:-6.6,FW=XMAS||CNY?27.8:13.2;const pts=[];for(let i=0;i<=FN;i++){const t=i/FN,x=FX0+t*FW;pts.push(new V3(x,WIN.t+1.35-Math.sin((x+6.6)/13.2*Math.PI*3)**2*.45-.05,WALLZ+.12))}
+  const FN=XMAS?84:40,FX0=XMAS?-13.9:-6.6,FW=XMAS?27.8:13.2;const pts=[];for(let i=0;i<=FN;i++){const t=i/FN,x=FX0+t*FW;pts.push(new V3(x,WIN.t+1.35-Math.sin((x+6.6)/13.2*Math.PI*3)**2*.45-.05,WALLZ+.12))}
   const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),FN*3,.012,4,false),M(0x5b6e53));ROOM.add(wire);RT.wire=wire;
   for(let i=1;i<FN;i+=2){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshStandardMaterial({color:fairyCols[i%5],emissive:fairyCols[i%5],emissiveIntensity:.2,roughness:.3}));b.position.copy(pts[i]).add(new V3(0,-.08,0));ROOM.add(b);fairy.push(b)}
 }
@@ -3104,7 +3104,7 @@ function applyRoomTheme(id){
   (RT.books||[]).forEach((m,i)=>m.color.set(T.books[i%T.books.length]));
   if(RT.box){RT.box[0].color.set(T.box[0]);RT.box[1].color.set(T.box[1])}
   for(const k in RT.toys)RT.toys[k].forEach(o=>o.visible=k===(ROOM_THEMES[id]?id:"girl"));
-  if(RT.wire)RT.wire.visible=T.fairy||XMAS||CNY;fairy.forEach(b=>b.visible=T.fairy||XMAS||CNY);
+  if(RT.wire)RT.wire.visible=(T.fairy&&!CNY)||XMAS;fairy.forEach(b=>b.visible=(T.fairy&&!CNY)||XMAS);
   RT.cur=id;
   loadImg("wall_"+(ROOM_THEMES[id]?id:"girl"),im=>{if(RT.cur!==id||RT.wp)return;const sz=(id==="woman"||id==="man")?6:11;const a=imgTex(im,true);a.repeat.set(1/sz,1/sz);const b=imgTex(im,true);b.repeat.set(30/sz,13/sz);
     RT.wallMats.forEach((m,i)=>{m.map=i===0?a:b;m.needsUpdate=true})});
@@ -3350,21 +3350,6 @@ function cnyScroll(txt,w,h,horiz){const g=new THREE.Group(),n=txt.length,W=horiz
   const b=wkB(),L=(horiz?h:w)+.14;for(const s of[-1,1]){const p=horiz?[s*w/2,0,.01]:[0,s*h/2,.01],r=horiz?0:[0,0,Math.PI/2];b.add(new THREE.CylinderGeometry(.032,.032,L,14),0x7a3b22,p,r);for(const e of[-1,1])b.add(wkSph(.047,14,10),0xf2bb45,horiz?[s*w/2,e*L/2,.01]:[e*L/2,s*h/2,.01])}
   if(!horiz)for(const e of[-1,1])b.add(new THREE.CylinderGeometry(.008,.008,Math.hypot(w*.4,.3),6),0xc23a2c,[e*w*.2,h/2+.16,.01],[0,0,e*Math.atan2(w*.4,.3)]);
   g.add(b.mesh({roughness:.5}));return g}
-/* paper-cut window flower: a sheep inside a lacy red ring */
-function cnyCut(flip){const tx=cvTex(512,512,(x,w,h)=>{x.translate(256,256);if(flip)x.scale(-1,1);const R="#dd2f28";x.fillStyle=R;x.strokeStyle=R;
-    for(let i=0;i<24;i++){const a=i/24*6.283;x.beginPath();x.arc(Math.cos(a)*214,Math.sin(a)*214,31,0,7);x.fill()}x.beginPath();x.arc(0,0,216,0,7);x.fill();
-    x.globalCompositeOperation="destination-out";for(let i=0;i<24;i++){const a=i/24*6.283;x.beginPath();x.arc(Math.cos(a)*221,Math.sin(a)*221,12,0,7);x.fill()}for(let i=0;i<36;i++){const a=(i+.5)/36*6.283;x.save();x.rotate(a);x.beginPath();x.ellipse(188,0,10,5,0,0,7);x.fill();x.restore()}x.beginPath();x.arc(0,0,168,0,7);x.fill();
-    x.globalCompositeOperation="source-over";x.lineWidth=11;x.lineCap="round";
-    x.beginPath();x.moveTo(-160,108);x.quadraticCurveTo(0,66,160,108);x.lineTo(124,130);x.quadraticCurveTo(0,176,-124,130);x.closePath();x.fill();
-    for(const [a,b,r] of[[-62,6,44],[-26,-26,44],[20,-22,42],[44,14,40],[-60,42,38],[-14,46,44],[30,44,38],[-10,8,52]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
-    for(const l of[-56,-26,14,42])x.fillRect(l-8,60,16,58);
-    x.beginPath();x.ellipse(88,-34,33,42,.35,0,7);x.fill();x.beginPath();x.ellipse(52,-40,28,11,-.45,0,7);x.fill();
-    x.lineWidth=13;x.beginPath();for(let i=0;i<=40;i++){const t=i/40,a=-.6-t*5.6,r=38*(1-.62*t),px=70+Math.cos(a)*r-8,py=-72+Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-    for(const [a,b] of[[-112,-66],[-30,-118],[118,-104],[126,34]]){for(let k=0;k<5;k++){const q=k/5*6.283;x.beginPath();x.arc(a+Math.cos(q)*13,b+Math.sin(q)*13,10,0,7);x.fill()}}
-    x.globalCompositeOperation="destination-out";for(const [a,b] of[[-112,-66],[-30,-118],[118,-104],[126,34]]){x.beginPath();x.arc(a,b,6,0,7);x.fill()}
-    x.beginPath();x.arc(97,-42,6,0,7);x.fill();x.lineWidth=6;for(const [a,b,r] of[[-60,8,22],[-16,-8,24],[24,14,20],[-34,44,18]]){x.beginPath();x.arc(a,b,r,.4,5);x.stroke();x.beginPath();x.arc(a+3,b,r*.42,.4,5);x.stroke()}
-    for(let i=-2;i<3;i++){x.beginPath();x.ellipse(i*46,118+Math.abs(i)*-3,13,5,0,0,7);x.fill()}});
-  const m=new THREE.Mesh(new THREE.CircleGeometry(.62,48),new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.8,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=2;return m}
 /* lucky kumquat tree hung with red envelopes */
 function cnyTree(){const g=new THREE.Group(),b=wkB();let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const pot=latheG([[0,0],[.3,0],[.34,.03],[.46,.3],[.47,.44],[.42,.6],[.47,.63],[.47,.7],[.4,.7],[.39,.62],[0,.62]],44);b.add(pot,v=>v.y>.6?0xf2bb45:v.y>.27&&v.y<.31||v.y<.035?0xf2bb45:0xcf2f2a);
@@ -3401,9 +3386,7 @@ const cnySway=[],cnyFlock=[];
 function addCny(){const put=(o,x,y,z,s)=>{o.position.set(x,y,z);if(s)o.scale.setScalar(s);o.traverse(q=>{if(q.isMesh&&!q.material.transparent)q.castShadow=true});ROOM.add(o);return o};
   // lanterns hang from the ceiling line on both sides of the window (pivot at the top of the cord)
   [[-3.3,.4,1.05],[3.3,.4,1.05],[-7.9,.42,.9],[8.9,.42,.9]].forEach(([x,r,c],i)=>{const pv=new THREE.Group(),l=cnyLantern(r,{cord:c,ch:["福","春","羊","吉"][i]});l.position.y=-(r*.86+c);pv.add(l);put(pv,x,WIN.t+1.25,WALLZ+.95);cnySway.push([pv,i*1.7])});
-  put(cnyScroll("羊來福到家家樂",.66,3.5),-(WIN.r+.62),3.55,WALLZ+.8);put(cnyScroll("龜壽年豐歲歲安",.66,3.5),WIN.r+.62,3.55,WALLZ+.8);
   put(cnyScroll("三羊開泰",2.9,.62,true),0,WIN.t+.12,WALLZ+.42);
-  put(cnyCut(false),-2.35,4.75,WALLZ+.06);put(cnyCut(true),2.35,4.75,WALLZ+.06);
   const sh=put(cnySheep(),3.62,FLOORY,1.75,1.25);sh.rotation.y=-.35;
   if(plantSill){const m=cnySheep({lo:1});m.scale.setScalar(.85);m.position.set(1.0,0,.12);m.rotation.y=.5;m.traverse(q=>{if(q.isMesh)q.castShadow=true});plantSill.add(m)}
   cnyFireInit()}
@@ -6113,9 +6096,9 @@ NEWS.unshift({id:"news-weekly-2026-12-28",show(){
   const v=openDialog('<div class="nrwrap" style="background:linear-gradient(180deg,#fff0d6,#fffaf2)"><div class="nrrow tk2">'+ims+'</div></div><h3>'+Z("本週新商品上架！")+"</h3><p>"+Z("新的一年要到了！星星商店來了新東西：會游泳的小海馬、許願星星瓶、新年小月曆，還有彩色紙花壁紙。")+'</p><div style="display:flex;justify-content:center"><button class="ybtn" id="newsGo">'+Z("去商店看看")+"</button></div>");
   v.querySelector("#newsGo").onclick=()=>{newsMark(this.id,true);closeSheet();shopCat="all";shopSel="wk1228_seahorse";openShop()}}});
 
-NEWS.push({id:"news-cny-2027",when(){return CNY},show(){
+NEWS.push({id:"news-cny-2027-02",when(){return CNY},show(){
   const im=cnyNewsImg();
-  const v=openDialog('<div class="nrwrap" style="background:linear-gradient(180deg,#ffd9b8,#fff3dc)"><div style="height:190px;overflow:hidden;display:flex;align-items:center;justify-content:center">'+(im?'<img src="'+im+'" alt="" style="height:300px;width:300px;max-width:none;flex:none">':"")+'</div></div><h3>'+Z("羊年快樂！")+"</h3><p>"+Z("聖誕節過完了，"+S.name+"的房間換上新年布置！有紅燈籠、春聯和金桔樹，窗外還來了三隻小羊。")+"</p><p>"+Z("天黑之後，記得看看窗外喔！")+'</p><div style="display:flex;justify-content:center"><button class="ybtn" id="newsGo">'+Z("新年快樂")+"</button></div>");
+  const v=openDialog('<div class="nrwrap" style="background:linear-gradient(180deg,#ffd9b8,#fff3dc)"><div style="height:190px;overflow:hidden;display:flex;align-items:center;justify-content:center">'+(im?'<img src="'+im+'" alt="" style="height:300px;width:300px;max-width:none;flex:none">':"")+'</div></div><h3>'+Z("羊年快樂！")+"</h3><p>"+Z("新年快到了，"+S.name+"的房間換上新年布置！有紅燈籠、春聯和金桔樹，窗外還來了三隻小羊。")+"</p><p>"+Z("天黑之後，記得看看窗外喔！")+'</p><div style="display:flex;justify-content:center"><button class="ybtn" id="newsGo">'+Z("新年快樂")+"</button></div>");
   v.querySelector("#newsGo").onclick=()=>{newsMark(this.id,true);closeSheet()}}});
 
 /* ================= Main loop ================= */
